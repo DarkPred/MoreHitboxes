@@ -20,10 +20,8 @@ public abstract class ClientMobMixin extends LivingEntity {
 
     @Inject(method = "aiStep", at = @At("RETURN"))
     private void tickCustomParts(CallbackInfo ci) {
-        if (this instanceof MultiPartEntity<?> multiPartEntity) {
-            if (level instanceof ClientLevel clientLevel) {
-                multiPartEntity.getEntityHitboxData().getAttackBoxData().clientTick(clientLevel);
-            }
+        if (this instanceof MultiPartEntity<?> multiPartEntity && level instanceof ClientLevel clientLevel) {
+            multiPartEntity.getEntityHitboxData().getAttackBoxData().clientTick(clientLevel);
         }
     }
 }

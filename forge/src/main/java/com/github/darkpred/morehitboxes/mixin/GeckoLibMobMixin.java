@@ -11,6 +11,7 @@ import org.spongepowered.asm.mixin.Unique;
 @Mixin(Mob.class)
 public abstract class GeckoLibMobMixin extends LivingEntity implements GeckoLibMultiPartMob {
     @Unique
+    @SuppressWarnings("java:S116")
     private int moreHitboxes$renderTick;
 
     protected GeckoLibMobMixin(EntityType<? extends LivingEntity> entityType, Level level) {

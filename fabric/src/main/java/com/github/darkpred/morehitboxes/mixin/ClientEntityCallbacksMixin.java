@@ -22,6 +22,7 @@ public abstract class ClientEntityCallbacksMixin {
 
     @Final
     @Shadow
+    @SuppressWarnings("java:S116")
     ClientLevel field_27735;
 
     @Inject(method = "onTrackingStart(Lnet/minecraft/world/entity/Entity;)V", at = @At(value = "RETURN"))

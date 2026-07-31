@@ -16,6 +16,7 @@ import java.util.Collection;
 @Mixin(ClientLevel.class)
 public abstract class ClientLevelMixin implements MultiPartLevel {
     @Unique
+    @SuppressWarnings("java:S116")
     private final Int2ObjectMap<MultiPart<?>> moreHitboxes$multiParts = new Int2ObjectOpenHashMap<>();
 
     @Override

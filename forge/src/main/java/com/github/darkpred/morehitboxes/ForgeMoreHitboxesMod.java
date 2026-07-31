@@ -65,9 +65,7 @@ public class ForgeMoreHitboxesMod {
         }
 
         public void handle(Supplier<NetworkEvent.Context> ctx) {
-            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> {
-                HitboxDataLoader.HITBOX_DATA.replaceData(hitboxes);
-            }));
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> HitboxDataLoader.HITBOX_DATA.replaceData(hitboxes)));
             ctx.get().setPacketHandled(true);
         }
     }

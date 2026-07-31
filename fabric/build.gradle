@@ -39,6 +39,7 @@ dependencies {
     compileOnly project(":common")
     compileOnly annotationProcessor('com.google.auto.service:auto-service:1.1.1')
     modCompileOnly "software.bernie.geckolib:geckolib-fabric-1.18:3.0.80"
+    implementation group: 'com.google.code.findbugs', name: 'jsr305', version: '3.0.2'
 }
 
 loom {
