@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class ChunkMapMixin {
 
     @Inject(method = "addEntity", at = @At("HEAD"), cancellable = true)
-    public void doNotAddMultiPart(Entity entity, CallbackInfo ci) {
+    private void doNotAddMultiPart(Entity entity, CallbackInfo ci) {
         if (entity instanceof MultiPart) {
             ci.cancel();
         }

@@ -25,7 +25,7 @@ public abstract class ServerEntityCallbacksMixin {
     ServerLevel field_26936;
 
     @Inject(method = "onTrackingStart(Lnet/minecraft/world/entity/Entity;)V", at = @At(value = "RETURN"))
-    public void addMultiPartOnTrackingStart(Entity entity, CallbackInfo ci) {
+    private void addMultiPartOnTrackingStart(Entity entity, CallbackInfo ci) {
         if (entity instanceof MultiPartEntity<?> multiPartEntity) {
             for (MultiPart<?> part : multiPartEntity.getEntityHitboxData().getCustomParts()) {
                 ((MultiPartLevel) field_26936).moreHitboxes$addMultiPart(part);
@@ -34,7 +34,7 @@ public abstract class ServerEntityCallbacksMixin {
     }
 
     @Inject(method = "onTrackingEnd(Lnet/minecraft/world/entity/Entity;)V", at = @At(value = "RETURN"))
-    public void removeMultiPartOnTrackingEnd(Entity entity, CallbackInfo ci) {
+    private void removeMultiPartOnTrackingEnd(Entity entity, CallbackInfo ci) {
         if (entity instanceof MultiPartEntity<?> multiPartEntity) {
             for (MultiPart<?> part : multiPartEntity.getEntityHitboxData().getCustomParts()) {
                 ((MultiPartLevel) field_26936).moreHitboxes$removeMultiPart(part);
