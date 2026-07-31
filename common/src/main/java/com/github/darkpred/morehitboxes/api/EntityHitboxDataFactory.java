@@ -4,9 +4,12 @@ import com.github.darkpred.morehitboxes.internal.EntityHitboxDataInternal;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
 /**
  * @see MultiPartEntity
  */
+@ParametersAreNonnullByDefault
 public class EntityHitboxDataFactory {
     private EntityHitboxDataFactory() {
 

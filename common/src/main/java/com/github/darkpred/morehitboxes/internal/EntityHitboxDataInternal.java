@@ -8,6 +8,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -28,7 +29,7 @@ public class EntityHitboxDataInternal<T extends Mob & MultiPartEntity<T>> implem
     private float frustumWidthRadius;
     private float frustumHeight;
 
-    public EntityHitboxDataInternal(T entity, boolean fixPosOnRefresh, boolean usesAttackBounds) {
+    public EntityHitboxDataInternal(@NotNull T entity, boolean fixPosOnRefresh, boolean usesAttackBounds) {
         this.entity = entity;
         this.attackBoxData = new AttackBoxDataInternal<>(entity);
         this.anchorData = new AnchorDataInternal<>(entity);
@@ -42,7 +43,7 @@ public class EntityHitboxDataInternal<T extends Mob & MultiPartEntity<T>> implem
         makeBoundingBoxForCulling();
     }
 
-    private void spawnHitBoxes(List<HitboxData> hitboxesData) {
+    private void spawnHitBoxes(@NotNull List<HitboxData> hitboxesData) {
         float maxFrustumWidthRadius = 0;
         float maxFrustumHeight = 0;
         for (HitboxData hitboxData : hitboxesData) {
@@ -74,12 +75,12 @@ public class EntityHitboxDataInternal<T extends Mob & MultiPartEntity<T>> implem
     }
 
     @Override
-    public AttackBoxData getAttackBoxData() {
+    public @NotNull AttackBoxData getAttackBoxData() {
         return attackBoxData;
     }
 
     @Override
-    public AnchorData getAnchorData() {
+    public @NotNull AnchorData getAnchorData() {
         return anchorData;
     }
 
@@ -91,7 +92,7 @@ public class EntityHitboxDataInternal<T extends Mob & MultiPartEntity<T>> implem
     }
 
     @Override
-    public AABB getCullingBounds() {
+    public @NotNull AABB getCullingBounds() {
         return cullingBounds;
     }
 
@@ -104,7 +105,7 @@ public class EntityHitboxDataInternal<T extends Mob & MultiPartEntity<T>> implem
     }
 
     @Override
-    public AABB getAttackBounds() {
+    public @NotNull AABB getAttackBounds() {
         return attackBounds;
     }
 
@@ -119,7 +120,7 @@ public class EntityHitboxDataInternal<T extends Mob & MultiPartEntity<T>> implem
     }
 
     @Override
-    public List<MultiPart<T>> getCustomParts() {
+    public @NotNull List<MultiPart<T>> getCustomParts() {
         return parts;
     }
 

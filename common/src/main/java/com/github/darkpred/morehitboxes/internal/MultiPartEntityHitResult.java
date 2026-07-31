@@ -4,6 +4,7 @@ import com.github.darkpred.morehitboxes.api.MultiPart;
 import net.minecraft.world.phys.EntityHitResult;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Contract;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -14,7 +15,7 @@ import org.jetbrains.annotations.Nullable;
 @ApiStatus.NonExtendable
 public interface MultiPartEntityHitResult {
 
-    void moreHitboxes$setMultiPart(MultiPart<?> part);
+    void moreHitboxes$setMultiPart(@NotNull MultiPart<?> part);
 
     /**
      * Returns the {@link MultiPart} that was originally the entity of the hit result

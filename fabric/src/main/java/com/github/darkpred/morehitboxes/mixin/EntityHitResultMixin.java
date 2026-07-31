@@ -3,6 +3,7 @@ package com.github.darkpred.morehitboxes.mixin;
 import com.github.darkpred.morehitboxes.api.MultiPart;
 import com.github.darkpred.morehitboxes.internal.MultiPartEntityHitResult;
 import net.minecraft.world.phys.EntityHitResult;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -17,7 +18,7 @@ public abstract class EntityHitResultMixin implements MultiPartEntityHitResult {
     private MultiPart<?> moreHitboxes$part;
 
     @Override
-    public void moreHitboxes$setMultiPart(MultiPart<?> part) {
+    public void moreHitboxes$setMultiPart(@NotNull MultiPart<?> part) {
         this.moreHitboxes$part = part;
     }
 

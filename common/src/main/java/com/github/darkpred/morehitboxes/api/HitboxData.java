@@ -4,6 +4,9 @@ package com.github.darkpred.morehitboxes.api;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.NotNull;
+
+import javax.annotation.ParametersAreNonnullByDefault;
 
 /**
  * Static information hitboxes loaded at resource reload.
@@ -16,6 +19,7 @@ import org.jetbrains.annotations.ApiStatus;
  * @param isAttackBox whether the mob can use this hitbox to hit players
  * @param isAnchor    an anchor is a hitbox with 0 width and height
  */
+@ParametersAreNonnullByDefault
 public record HitboxData(String name, Vec3 pos, float width, float height, String ref, boolean isAttackBox,
                          boolean isAnchor) {
 
@@ -30,6 +34,7 @@ public record HitboxData(String name, Vec3 pos, float width, float height, Strin
     }
 
     @ApiStatus.Internal
+    @NotNull
     public static HitboxData readBuf(FriendlyByteBuf buf) {
         return new HitboxData(buf.readUtf(), new Vec3(buf.readDouble(), buf.readDouble(), buf.readDouble()), buf.readFloat(), buf.readFloat(), buf.readUtf(), buf.readBoolean(), buf.readBoolean());
     }

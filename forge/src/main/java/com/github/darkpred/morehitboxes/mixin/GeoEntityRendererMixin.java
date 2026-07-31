@@ -2,7 +2,6 @@ package com.github.darkpred.morehitboxes.mixin;
 
 import com.github.darkpred.morehitboxes.api.*;
 import com.github.darkpred.morehitboxes.internal.GeckoLibMultiPartMob;
-import com.github.darkpred.morehitboxes.internal.MultiPartGeoEntityRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Vector3d;
@@ -19,7 +18,7 @@ import software.bernie.geckolib3.geo.render.built.GeoBone;
 import software.bernie.geckolib3.renderers.geo.GeoEntityRenderer;
 
 @Mixin(GeoEntityRenderer.class)
-public abstract class GeoEntityRendererMixin<T extends LivingEntity & IAnimatable> implements MultiPartGeoEntityRenderer {
+public abstract class GeoEntityRendererMixin<T extends LivingEntity & IAnimatable> {
     @Shadow
     protected T animatable;
 

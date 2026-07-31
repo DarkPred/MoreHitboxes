@@ -3,6 +3,8 @@ package com.github.darkpred.morehitboxes.api;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.Vec3;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
 /**
  * This interface provides support for hitbox parts that follow GeckoLib animations
  * <p>
@@ -16,6 +18,7 @@ import net.minecraft.world.phys.Vec3;
  *
  * @param <T> the type of the mob implementing this interface
  */
+@ParametersAreNonnullByDefault
 public interface GeckoLibMultiPartEntity<T extends Mob & MultiPartEntity<T>> extends MultiPartEntity<T> {
 
     /**

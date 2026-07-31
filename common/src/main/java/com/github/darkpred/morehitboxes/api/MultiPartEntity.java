@@ -8,6 +8,8 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
 /**
  * The base interface for mobs that want custom hitbox support. This interface exposes some methods that may be
  * overridden for more control
@@ -27,10 +29,12 @@ import org.jetbrains.annotations.NotNull;
  * @see MultiPart
  * @see AnimationOverride
  */
+@ParametersAreNonnullByDefault
 public interface MultiPartEntity<T extends Mob & MultiPartEntity<T>> {
+    @NotNull
     EntityHitboxData<T> getEntityHitboxData();
 
-    boolean partHurt(MultiPart<T> multiPart, @NotNull DamageSource source, float amount);
+    boolean partHurt(MultiPart<T> multiPart, DamageSource source, float amount);
 
     /**
      * The result of this method is used by the library to calculate {@link EntityHitboxData#getAttackBounds()}
@@ -38,6 +42,7 @@ public interface MultiPartEntity<T extends Mob & MultiPartEntity<T>> {
      * @param scaledHeadRadius {@link EntityHitboxData#getHeadRadius()} multiplied by {@link Mob#getScale()}
      * @apiNote the resulting box can be seen in a blue outline with the F3+B debug view
      */
+    @NotNull
     default AABB makeAttackBoundingBox(float scaledHeadRadius) {
         Mob mob = (Mob) this;
         if (scaledHeadRadius == 0) {
@@ -57,6 +62,7 @@ public interface MultiPartEntity<T extends Mob & MultiPartEntity<T>> {
      * @apiNote the resulting box can be seen in a pink outline with the F3+B debug view
      * @implSpec the default implementation returns a bounding box extending to the farthest hitbox parts
      */
+    @NotNull
     default AABB makeBoundingBoxForCulling(float frustumWidthRadius, float frustumHeight) {
         Mob mob = (Mob) this;
         float x = frustumWidthRadius * mob.getScale();
@@ -65,6 +71,7 @@ public interface MultiPartEntity<T extends Mob & MultiPartEntity<T>> {
         return new AABB(pos.x - x, pos.y, pos.z - x, pos.x + x, pos.y + y, pos.z + x);
     }
 
+    @NotNull
     private AABB inflateAABB(AABB base, double x, double y, double z) {
         return new AABB(base.minX - x, base.minY - Math.min(1, y), base.minZ - z, base.maxX + x, base.maxY + y, base.maxZ + z);
     }
