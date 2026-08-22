@@ -34,6 +34,19 @@ public interface MultiPartEntity<T extends Mob & MultiPartEntity<T>> {
     @NotNull
     EntityHitboxData<T> getEntityHitboxData();
 
+    /**
+     * If the multiPart was attacked it will redirect to this method.
+     * <p>
+     * At the moment, because of how the multiparts are implemented, this library can only replace some hurt calls. Attacks coming from other mods or missed vanilla code
+     * will directly call {@link net.minecraft.world.entity.LivingEntity#hurt(DamageSource, float) LivingEntity#hurt}
+     * <p>
+     * Vanilla calls that have been replaced:<br>
+     * Player#attack, AbstractArrow#onHitEntity, ThrownTrident#onHitEntity, LlamaSpit#onHitEntity<br>
+     * Not replaced:<br>
+     * ThrownEnderpearl#onHitEntity, ThrownEgg#onHitEntity, ShulkerBullet#onHitEntity, SmallFireball#onHitEntity, Snowball#onHitEntity
+     *
+     * @param multiPart the multipart entity that was attacked
+     */
     boolean partHurt(MultiPart<T> multiPart, DamageSource source, float amount);
 
     /**
@@ -55,7 +68,7 @@ public interface MultiPartEntity<T extends Mob & MultiPartEntity<T>> {
     }
 
     /**
-     * It might make sense to override this method if the custom parts do not cover all of the mob's model
+     * It might make sense to override this method if the custom parts do not cover the mob's entire model
      *
      * @param frustumWidthRadius the horizontal distance from the farthest part to the center of the mob
      * @param frustumHeight      the vertical distance from the farthest part to the bottom of the mob

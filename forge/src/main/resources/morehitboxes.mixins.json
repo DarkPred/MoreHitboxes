@@ -4,7 +4,10 @@
   "package": "com.github.darkpred.morehitboxes.mixin",
   "refmap": "mixins.morehitboxes.refmap.json",
   "compatibilityLevel": "JAVA_17",
-  "mixins": ["EntityHitResultMixin", "EntityMixin", "LevelMixin", "MobMixin", "PlayerMixin", "ProjectileUtilMixin", "TransientEntitySectionManagerMixin"],
+  "mixins": [
+    "AbstractArrowMixin", "EntityHitResultMixin", "EntityMixin", "LevelMixin", "LlamaSpitMixin", "MobMixin", "PlayerMixin", "ProjectileUtilMixin", "ThrownTridentMixin",
+    "TransientEntitySectionManagerMixin"
+  ],
   "client": ["AbstractClientPlayerMixin", "ClientEntityMixin", "ClientMobMixin", "EntityRenderDispatcherMixin", "GeckoLibMobMixin", "GeoEntityRendererMixin", "MinecraftMixin"],
   "injectors": {
     "defaultRequire": 1
