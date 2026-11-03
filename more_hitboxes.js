@@ -25,8 +25,15 @@
         icon: "flip_to_back",
         description: "Create an empty bone for the Hitbox",
         category: "file",
-        click: function (event) {
-            createHitboxBone(undefined);
+        click: async function (event) {
+            let formResult = await createHitboxDialog(false);
+            if (!formResult) {
+                return;
+            }
+            let newGroup = createHitboxBone(Cube.uuids[formResult.hitbox_selector], Group.uuids[formResult.bone_selector]);
+            if (formResult.copy_hitbox_to_bone) {
+                copyCubeToHitbox(Cube.uuids[formResult.hitbox_selector], newGroup);
+            }
         },
     });
     var copyCubeToHitboxAction = new Action({
@@ -34,12 +41,95 @@
         name: "Copy Hitbox Cube to Bone",
         icon: "fa-copy",
         description: "Copy the selected cube to the matching hitbox bone ending in '_hitbox'",
-        click: function (event) {
-            copyCubeToHitbox(undefined);
+        click: async function (event) {
+            let formResult = await createHitboxDialog(true);
+            if (!formResult) {
+                return;
+            }
+            copyCubeToHitbox(Cube.uuids[formResult["hitbox_selector"]], Group.uuids[formResult["bone_selector"]]);
         },
     });
-	function createHitboxBone() {
-		if (Cube.selected.length != 1 || Cube.selected[0].parent.name !== "hitboxes") {
+    
+    async function createHitboxDialog(copy) {
+        let hitboxGroup = findGroup("hitboxes");
+        if (typeof hitboxGroup === "undefined") {
+            new Dialog({
+                id: 'more_hitboxes_dialog',
+                title: 'Placeholder',
+                lines: ["Missing a (top-level) bone named 'hitboxes'"]
+            }).show();
+            return;
+        }
+        let hitboxOptions = Object.fromEntries(
+            Object.entries(hitboxGroup.children)
+                .filter(([, v]) => v.type === "cube")
+                .map(([, v]) => [v.uuid, v.name])
+        );
+        if (Object.keys(hitboxOptions).length == 0) {
+            new Dialog({
+                id: 'more_hitboxes_dialog',
+                title: 'Placeholder',
+                lines: ["Placeholder"]
+            }).show();
+            return;
+        }
+        let selected = Cube.selected[0];
+        if (typeof selected === "undefined") {
+            selected = Cube.uuids[Object.keys(hitboxOptions)[0]];
+        }
+        let form = {};
+        form["hitbox_selector"] = {
+            label: "Target Hitbox",
+            type: "select",
+            value: selected.uuid,
+            options: hitboxOptions
+        };
+        
+        let targetGroup = findGroup(selected.name);
+        let options = Object.fromEntries(
+            Object.entries(Group.all)
+                .filter(([, v]) => {
+                    if (copy) {
+                        return v.name.includes("_hitbox");
+                    }
+                    return true;
+                })
+                .map(([, v]) => [v.uuid, v.name])
+        );
+        if (typeof targetGroup === "undefined") {
+            targetGroup = Group.uuids[Object.keys(options)[0]];
+        }
+        form["bone_selector"] = {
+            label: "Target group",
+            type: "select",
+            value: targetGroup.uuid,
+            options: options
+        };
+        if (!copy) {
+            form["copy_hitbox_to_bone"] = {
+                label: "Copy hitbox cube into new group",
+                type: "checkbox",
+                value: true
+            };
+        }
+
+        return await new Promise(resolve => {
+            new Dialog({
+                id: "select_bone_dialog",
+                title: copy ? copyCubeToHitboxAction.name : createHitboxBoneAction.name,
+                form,
+                onConfirm(result) {
+                    resolve(result);
+                },
+                onCancel() {
+                    resolve(false);
+                }
+            }).show();
+        });
+    }
+
+	function createHitboxBone(targetHitbox, targetBone) {
+		if (typeof targetHitbox === "undefined" || targetHitbox.parent.name !== "hitboxes") {
             new Dialog({
                 id: 'more_hitboxes_dialog',
                 title: 'Invalid selection',
@@ -47,20 +137,17 @@
             }).show();
 			return;
 		}
-		let selected = Cube.selected[0];
-		let targetGroup = findGroup(selected.name);
-		if (typeof targetGroup === "undefined") {
+		if (typeof targetBone === "undefined") {
             new Dialog({
                 id: 'more_hitboxes_dialog',
                 title: 'Missing target',
-				lines: [`Make sure that a bone with the name ${selected.name} exists`]
+				lines: [`Make sure that a target bone with that name exists`]
             }).show();
 			return;
-        
         }
-		targetGroup.select();
-        let cube_size = [selected.to[0] - selected.from[0], selected.to[1] - selected.from[1], selected.to[2] - selected.from[2]];
-        let cube_pos = [selected.from[0] + cube_size[0] / 2, selected.from[1], selected.from[2] + cube_size[2] / 2];
+		targetBone.select();
+        let cube_size = [targetHitbox.to[0] - targetHitbox.from[0], targetHitbox.to[1] - targetHitbox.from[1], targetHitbox.to[2] - targetHitbox.from[2]];
+        let cube_pos = [targetHitbox.from[0] + cube_size[0] / 2, targetHitbox.from[1], targetHitbox.from[2] + cube_size[2] / 2];
         //Simulate add_group action
         //See BarItems.add_group.click();
 		Undo.initEdit({outliner: true, groups: []});
@@ -68,7 +155,7 @@
 		var add_group = lowest_selected.find(s => s instanceof Group) || lowest_selected[0];
         var base_group = new Group({
             origin: cube_pos,
-            name: selected.name + '_hitbox'
+            name: targetHitbox.name + '_hitbox'
         })
         base_group.setColor(3); //red
         base_group.isOpen = true
@@ -107,37 +194,38 @@
             }
             Blockbench.dispatchEvent('add_group', { object: base_group });
         });
-	}
-	function copyCubeToHitbox() {
-		if (Cube.selected.length != 1 || Cube.selected[0].parent.name !== "hitboxes") {
+        return base_group;
+    }
+    
+	function copyCubeToHitbox(targetHitbox, targetBone) {
+		if (typeof targetHitbox === "undefined" || targetHitbox.parent.name !== "hitboxes") {
             new Dialog({
                 id: 'more_hitboxes_dialog',
                 title: 'Invalid selection',
                 lines: ["You have to select a cube inside the bone named 'hitboxes'"]
             }).show();
 			return;
-		}
-		let selected = Cube.selected[0];
+        }
+        targetHitbox.select();
 		//Center pivot point action
 		Toolbars.element_origin.children[3].click();
-		let targetGroup = findGroup(selected.name + "_hitbox");
-		if (typeof targetGroup === "undefined") {
+		if (typeof targetBone === "undefined") {
             new Dialog({
                 id: 'more_hitboxes_dialog',
                 title: 'Missing target',
-				lines: [`Make sure that a bone with the name ${selected.name}_hitbox exists`]
+				lines: [`Make sure that a target bone with that name exists`]
             }).show();
 			return;
         }
-        var cube_mesh = selected.getMesh();
+        var cube_mesh = targetHitbox.getMesh();
 		//Remove/Overwrite previous cube
-		for (let i = targetGroup.children.length - 1; i >= 0; i--) {
-			if (targetGroup.children[0].type === "cube") targetGroup.children[0].remove();
+		for (let i = targetBone.children.length - 1; i >= 0; i--) {
+			if (targetBone.children[0].type === "cube") targetBone.children[0].remove();
 		}
 		//Copy selected cube
 		Clipbench.copy({shiftKey: false});
-		targetGroup.select();
-		//Paste into targetGroup
+		targetBone.select();
+		//Paste into targetBone
 		Clipbench.paste({shiftKey: false});
 		var xRot = 0;
 		var group = Group.selected[0];
@@ -245,7 +333,7 @@
         icon: 'fa-cubes',
         description: 'Allows creating and exporting Hitboxes',
         tags: ["Minecraft: Java Edition"],
-        version: '2.4.1',
+        version: '2.5.0',
         variant: 'desktop',
     
         onload() {
