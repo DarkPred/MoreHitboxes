@@ -55,7 +55,7 @@
         if (typeof hitboxGroup === "undefined") {
             new Dialog({
                 id: 'more_hitboxes_dialog',
-                title: 'Placeholder',
+                title: 'Missing bone',
                 lines: ["Missing a (top-level) bone named 'hitboxes'"]
             }).show();
             return;
@@ -68,8 +68,8 @@
         if (Object.keys(hitboxOptions).length == 0) {
             new Dialog({
                 id: 'more_hitboxes_dialog',
-                title: 'Placeholder',
-                lines: ["Placeholder"]
+                title: 'Missing cube',
+                lines: ["Missing a cube in the group named 'hitboxes'"]
             }).show();
             return;
         }
@@ -299,6 +299,9 @@
                 if (ref !== undefined) {
                     element["ref"] = ref.name;
                 }
+                if (cube.name.includes("attack")) {
+                    element["is_attack_box"] = true;
+                }
                 elements.push(element);
             }
         }
@@ -316,7 +319,8 @@
             extensions: ['json'],
             savetype: 'json',
             name: Project.geometry_name,
-            content: autoStringify(output)
+            content: autoStringify(output),
+            resource_id: 'more_hitbox_data'
         });
     }
     
