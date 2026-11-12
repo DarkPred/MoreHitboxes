@@ -100,7 +100,7 @@
             targetGroup = Group.uuids[Object.keys(options)[0]];
         }
         form["bone_selector"] = {
-            label: "Target group",
+            label: "Target Group",
             type: "select",
             value: targetGroup.uuid,
             options: options
@@ -242,7 +242,6 @@
             el.visibility = true;
         
             //Move new cube to exact global position of selected hitbox cube
-            //TODO: Still somewhat inaccurate with rotations
             let actual_pos = THREE.fastWorldPosition(el.mesh, new THREE.Vector3());
             let target_point = THREE.fastWorldPosition(cube_mesh, new THREE.Vector3());
             let difference = new THREE.Vector3().add(target_point).sub(actual_pos);
@@ -253,6 +252,10 @@
 
             el.from.V3_add(difference.x, difference.y, difference.z);
             el.to.V3_add(difference.x, difference.y, difference.z);
+            //Center pivot of new cube to get correct rotation
+			el.select();
+		    Toolbars.element_origin.children[3].click();
+		    //Draw new cube
 			Canvas.updateAll();
 		});
 	}
@@ -337,7 +340,7 @@
         icon: 'fa-cubes',
         description: 'Allows creating and exporting Hitboxes',
         tags: ["Minecraft: Java Edition"],
-        version: '2.5.0',
+        version: '2.5.1',
         variant: 'desktop',
     
         onload() {
