@@ -30,10 +30,25 @@
             if (!formResult) {
                 return;
             }
-            let newGroup = createHitboxBone(Cube.uuids[formResult.hitbox_selector], Group.uuids[formResult.bone_selector]);
-            if (formResult.copy_hitbox_to_bone) {
-                copyCubeToHitbox(Cube.uuids[formResult.hitbox_selector], newGroup);
+            let targetHitbox = Cube.uuids[formResult.hitbox_selector];
+            let targetBone = Group.uuids[formResult.bone_selector];
+            if (!validateTargets(targetHitbox, targetBone)) {
+                return;
             }
+            Undo.initEdit({outliner: true, groups: [], elements: []});
+            let newGroup = createHitboxBone(targetHitbox, targetBone);
+            let newElements = [];
+            if (formResult.copy_hitbox_to_bone) {
+                newElements.push(createHitboxCube(targetHitbox, newGroup));
+            }
+            Undo.finishEdit('Create hitbox bone', {outliner: true, groups: [newGroup], elements: newElements});
+            Vue.nextTick(function() {
+                updateSelection();
+                if (settings.create_rename.value) {
+                    newGroup.rename();
+                }
+                Blockbench.dispatchEvent('add_group', { object: newGroup });
+            });
         },
     });
     var copyCubeToHitboxAction = new Action({
@@ -46,7 +61,18 @@
             if (!formResult) {
                 return;
             }
-            copyCubeToHitbox(Cube.uuids[formResult["hitbox_selector"]], Group.uuids[formResult["bone_selector"]]);
+            let targetHitbox = Cube.uuids[formResult.hitbox_selector];
+            let targetBone = Group.uuids[formResult.bone_selector];
+            if (!validateTargets(targetHitbox, targetBone)) {
+                return;
+            }
+            //Remove/Overwrite previous cubes
+            let oldCubes = targetBone.children.filter(child => child instanceof Cube);
+            Undo.initEdit({outliner: true, elements: oldCubes});
+            oldCubes.forEach(cube => cube.remove());
+            let newCube = createHitboxCube(targetHitbox, targetBone);
+            Undo.finishEdit('Copy hitbox cube to bone', {outliner: true, elements: [newCube]});
+            updateSelection();
         },
     });
     
@@ -74,7 +100,7 @@
             return;
         }
         let selected = Cube.selected[0];
-        if (typeof selected === "undefined") {
+        if (typeof selected === "undefined" || !(selected.uuid in hitboxOptions)) {
             selected = Cube.uuids[Object.keys(hitboxOptions)[0]];
         }
         let form = {};
@@ -85,7 +111,7 @@
             options: hitboxOptions
         };
         
-        let targetGroup = findGroup(selected.name);
+        let targetGroup = findGroup(copy ? selected.name + "_hitbox" : selected.name);
         let options = Object.fromEntries(
             Object.entries(Group.all)
                 .filter(([, v]) => {
@@ -96,7 +122,15 @@
                 })
                 .map(([, v]) => [v.uuid, v.name])
         );
-        if (typeof targetGroup === "undefined") {
+        if (Object.keys(options).length == 0) {
+            new Dialog({
+                id: 'more_hitboxes_dialog',
+                title: 'Missing bone',
+                lines: [copy ? "Missing a bone with '_hitbox' in its name" : "Missing a bone"]
+            }).show();
+            return;
+        }
+        if (typeof targetGroup === "undefined" || !(targetGroup.uuid in options)) {
             targetGroup = Group.uuids[Object.keys(options)[0]];
         }
         form["bone_selector"] = {
@@ -128,47 +162,40 @@
         });
     }
 
-	function createHitboxBone(targetHitbox, targetBone) {
-		if (typeof targetHitbox === "undefined" || targetHitbox.parent.name !== "hitboxes") {
+    function validateTargets(targetHitbox, targetBone) {
+        if (typeof targetHitbox === "undefined" || targetHitbox.parent.name !== "hitboxes") {
             new Dialog({
                 id: 'more_hitboxes_dialog',
                 title: 'Invalid selection',
                 lines: ["You have to select a cube inside the bone named 'hitboxes'"]
             }).show();
-			return;
-		}
-		if (typeof targetBone === "undefined") {
+            return false;
+        }
+        if (typeof targetBone === "undefined") {
             new Dialog({
                 id: 'more_hitboxes_dialog',
                 title: 'Missing target',
-				lines: [`Make sure that a target bone with that name exists`]
+                lines: [`Make sure that a target bone with that name exists`]
             }).show();
-			return;
+            return false;
         }
-		targetBone.select();
+        return true;
+    }
+
+    /**
+     * Creates a new bone inside targetBone with its pivot at the bottom center of targetHitbox.
+     * Must be called inside an Undo edit that covers the outliner.
+     */
+    function createHitboxBone(targetHitbox, targetBone) {
         let cube_size = [targetHitbox.to[0] - targetHitbox.from[0], targetHitbox.to[1] - targetHitbox.from[1], targetHitbox.to[2] - targetHitbox.from[2]];
         let cube_pos = [targetHitbox.from[0] + cube_size[0] / 2, targetHitbox.from[1], targetHitbox.from[2] + cube_size[2] / 2];
-        //Simulate add_group action
-        //See BarItems.add_group.click();
-		Undo.initEdit({outliner: true, groups: []});
-		let lowest_selected = Outliner.selected.concat(Group.multi_selected).filter(n => !n.parent?.selected);
-		var add_group = lowest_selected.find(s => s instanceof Group) || lowest_selected[0];
-        var base_group = new Group({
+        let base_group = new Group({
             origin: cube_pos,
             name: targetHitbox.name + '_hitbox'
-        })
+        });
         base_group.setColor(3); //red
-        base_group.isOpen = true
-
-        if (lowest_selected.length >= 2 && add_group) {
-            base_group.sortInBefore(add_group, 1);
-            lowest_selected.forEach((s) => {
-                s.addTo(base_group);
-            })
-        } else {
-            base_group.addTo(add_group);
-        }
-
+        base_group.isOpen = true;
+        base_group.addTo(targetBone);
         base_group.init().select();
 
         //Move pivot point of new bone to bottom center of selected hitbox cube
@@ -176,7 +203,7 @@
         let actual_pos = THREE.fastWorldPosition(base_group.mesh, new THREE.Vector3());
         let target_point = new THREE.Vector3(cube_pos[0], cube_pos[1], cube_pos[2]);
         let difference = new THREE.Vector3().add(target_point).sub(actual_pos);
-    
+
         let rotation = new THREE.Quaternion();
         base_group.mesh.parent.getWorldQuaternion(rotation);
         difference.applyQuaternion(rotation.invert());
@@ -184,108 +211,69 @@
         //Apply in global space
         base_group.origin.V3_add(difference.x, difference.y, difference.z);
         Canvas.updateAllBones([base_group]);
-
-
-        Undo.finishEdit('Add group', {outliner: true, groups: [base_group]});
-        Vue.nextTick(function() {
-            updateSelection();
-            if (settings.create_rename.value) {
-                base_group.rename();
-            }
-            Blockbench.dispatchEvent('add_group', { object: base_group });
-        });
         return base_group;
     }
-    
-	function copyCubeToHitbox(targetHitbox, targetBone) {
-		if (typeof targetHitbox === "undefined" || targetHitbox.parent.name !== "hitboxes") {
-            new Dialog({
-                id: 'more_hitboxes_dialog',
-                title: 'Invalid selection',
-                lines: ["You have to select a cube inside the bone named 'hitboxes'"]
-            }).show();
-			return;
-        }
-        targetHitbox.select();
-		//Center pivot point action
-		Toolbars.element_origin.children[3].click();
-		if (typeof targetBone === "undefined") {
-            new Dialog({
-                id: 'more_hitboxes_dialog',
-                title: 'Missing target',
-				lines: [`Make sure that a target bone with that name exists`]
-            }).show();
-			return;
-        }
-        var cube_mesh = targetHitbox.getMesh();
-		//Remove/Overwrite previous cube
-		for (let i = targetBone.children.length - 1; i >= 0; i--) {
-			if (targetBone.children[0].type === "cube") targetBone.children[0].remove();
-		}
-		//Copy selected cube
-		Clipbench.copy({shiftKey: false});
-		targetBone.select();
-		//Paste into targetBone
-		Clipbench.paste({shiftKey: false});
-		var xRot = 0;
-		var group = Group.selected[0];
-		while (group.parent !== "root") {
-			xRot = xRot + group.parent.rotation[0];
-			group = group.parent;
-		}
-		//New cube not yet available
-        Blockbench.once("update_view", function (data) {
-            let el = data.elements[0];
-			//New cube x rotation inverse of all parents
-			el.rotation[0] = -xRot;
-			el.color = el.parent.color;
-            el.visibility = true;
-        
-            //Move new cube to exact global position of selected hitbox cube
-            let actual_pos = THREE.fastWorldPosition(el.mesh, new THREE.Vector3());
-            let target_point = THREE.fastWorldPosition(cube_mesh, new THREE.Vector3());
-            let difference = new THREE.Vector3().add(target_point).sub(actual_pos);
-            
-            let rotation = new THREE.Quaternion();
-            el.mesh.getWorldQuaternion(rotation);
-            difference.applyQuaternion(rotation.invert());
 
-            el.from.V3_add(difference.x, difference.y, difference.z);
-            el.to.V3_add(difference.x, difference.y, difference.z);
-            //Center pivot of new cube to get correct rotation
-			el.select();
-		    Toolbars.element_origin.children[3].click();
-		    //Draw new cube
-			Canvas.updateAll();
-		});
-	}
+    /**
+     * Creates a copy of targetHitbox inside targetBone at the same global position.
+     * Its x rotation is the inverse of all parent bones of targetBone.
+     * Must be called inside an Undo edit that covers the outliner.
+     */
+    function createHitboxCube(targetHitbox, targetBone) {
+        let size = [targetHitbox.to[0] - targetHitbox.from[0], targetHitbox.to[1] - targetHitbox.from[1], targetHitbox.to[2] - targetHitbox.from[2]];
+        //Global center of the hitbox cube
+        targetHitbox.mesh.updateWorldMatrix(true, false);
+        let world_center = targetHitbox.mesh.localToWorld(new THREE.Vector3(
+            targetHitbox.from[0] + size[0] / 2 - targetHitbox.origin[0],
+            targetHitbox.from[1] + size[1] / 2 - targetHitbox.origin[1],
+            targetHitbox.from[2] + size[2] / 2 - targetHitbox.origin[2]
+        ));
+        //Same point in the coordinate space of targetBone
+        targetBone.mesh.updateWorldMatrix(true, false);
+        let local_center = targetBone.mesh.worldToLocal(world_center);
+        let center = [local_center.x + targetBone.origin[0], local_center.y + targetBone.origin[1], local_center.z + targetBone.origin[2]];
+        let xRot = 0;
+        for (let group = targetBone; group.parent instanceof Group; group = group.parent) {
+            xRot += group.parent.rotation[0];
+        }
+        //Pivot at the center so the rotation keeps the cube in place
+        let cube = new Cube({
+            name: targetHitbox.name,
+            from: [center[0] - size[0] / 2, center[1] - size[1] / 2, center[2] - size[2] / 2],
+            to: [center[0] + size[0] / 2, center[1] + size[1] / 2, center[2] + size[2] / 2],
+            origin: center,
+            rotation: [-xRot, 0, 0],
+            color: targetBone.color,
+            visibility: true
+        }).addTo(targetBone).init();
+        cube.select();
+        Canvas.updateAll();
+        return cube;
+    }
+
     function createHitboxAnim() {
-		let animator = Timeline.selected_animator;
-		if (animator === null || !animator.group.name.includes("_hitbox")) {
+        let animator = Timeline.selected_animator;
+        let group = animator && animator instanceof BoneAnimator ? animator.getGroup() : undefined;
+        if (!group || !group.name.includes("_hitbox")) {
             new Dialog({
                 id: 'more_hitboxes_dialog',
                 title: 'Incorrect target',
-				lines: ["Make sure to select a bone with _hitbox in its name"]
+                lines: ["Make sure to select a bone with _hitbox in its name"]
             }).show();
-			return;
-		}
-		let group = animator.group;
-		/*let parents = [];
-		while (group != "root") {
-			parents.unshift(group);
-			group = group.parent;
-		}*/
-		for (let i = Timeline.keyframes.length - 1; i >= 0; i--) {
-			if (Timeline.keyframes[i].animator.name === animator.name) {
-				Timeline.keyframes[i].remove();
-			}
-		}
-		if (group.children.length > 0) {
-			animator.rotation_global = true;
-			let rotation = group.children[0].rotation;
-			animator.createKeyframe({x: -rotation[0], y: rotation[1], z: -rotation[2]}, 0, "rotation", true);
-		}
-	}
+            return;
+        }
+        let cube = group.children.find(child => child instanceof Cube);
+        let oldKeyframes = animator.keyframes.slice();
+        Undo.initEdit({animations: [Animation.selected], keyframes: oldKeyframes});
+        oldKeyframes.forEach(kf => kf.remove());
+        if (cube) {
+            animator.rotation_global = true;
+            let rotation = cube.rotation;
+            animator.createKeyframe({x: -rotation[0], y: rotation[1], z: -rotation[2]}, 0, "rotation", false);
+        }
+        Undo.finishEdit('Create hitbox animation', {animations: [Animation.selected], keyframes: animator.keyframes.slice()});
+        Animator.preview();
+    }
     
     function exportHitbox() {
         var output;
@@ -294,6 +282,9 @@
         if (group !== undefined) {
             for (var i = 0; i < group.children.length; i++) {
                 var cube = group.children[i];
+                if (cube.type !== "cube") {
+                    continue;
+                }
                 let size = [cube.to[0] - cube.from[0], cube.to[1] - cube.from[1], cube.to[2] - cube.from[2]];
                 //invert offset to match minecraft rotation system
                 let offset = [-(cube.from[0] + size[0] / 2), cube.from[1], -(cube.from[2] + size[2] / 2)];
@@ -340,7 +331,7 @@
         icon: 'fa-cubes',
         description: 'Allows creating and exporting Hitboxes',
         tags: ["Minecraft: Java Edition"],
-        version: '2.5.1',
+        version: '2.6.0',
         variant: 'desktop',
     
         onload() {
