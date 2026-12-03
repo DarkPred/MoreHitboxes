@@ -1,5 +1,6 @@
 name: Mod compatibility (bug)
 description: Report a bug that only happens when this mod is installed together with another mod
+type: Bug
 labels:
   - bug
   - mod-compatability
@@ -54,6 +55,15 @@ body:
         - Fabric
     validations:
       required: true
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Where does it happen?
+      options:
+        - Singleplayer
+        - Multiplayer (dedicated server)
+        - Multiplayer (LAN)
+        - Not sure
   - type: input
     id: mod-version
     attributes:
@@ -88,15 +98,6 @@ body:
       description: What did you expect to happen instead?
     validations:
       required: true
-  - type: dropdown
-    id: environment
-    attributes:
-      label: Where does it happen?
-      options:
-        - Singleplayer
-        - Multiplayer (dedicated server)
-        - Multiplayer (LAN)
-        - Not sure
   - type: textarea
     id: logs
     attributes:

@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and help (Discord)
+    url: https://discord.gg/fossils-archaeology-revival-252498968695537664
+    about: You can find me on this server. Just contact the developer Catnip if you have questions
+  - name: Questions and help (CurseForge)
+    url: https://www.curseforge.com/members/darkpr3d/projects
+    about: You can also contact me on CurseForge
+  - name: How to get log files
+    url: https://github.com/TeamFossilsArcheology/FossilsArcheologyRevival/wiki/How-to-get-log-files
+    about: Read this if you don't know where to find your latest.log or crash report.
