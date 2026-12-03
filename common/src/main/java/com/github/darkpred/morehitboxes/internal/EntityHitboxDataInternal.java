@@ -26,6 +26,7 @@ public class EntityHitboxDataInternal<T extends Mob & MultiPartEntity<T>> implem
     private AABB attackBounds = new AABB(0, 0, 0, 0, 0, 0);
     private AABB cullingBounds = new AABB(0, 0, 0, 0, 0, 0);
     private float headRadius;
+    private float length;
     private float frustumWidthRadius;
     private float frustumHeight;
 
@@ -36,16 +37,20 @@ public class EntityHitboxDataInternal<T extends Mob & MultiPartEntity<T>> implem
         this.fixPosOnRefresh = fixPosOnRefresh;
         this.usesAttackBounds = usesAttackBounds;
         List<HitboxData> hitboxData = HitboxDataLoader.HITBOX_DATA.getHitboxes(EntityType.getKey(entity.getType()));
+        float halfWidth = entity.getType().getDimensions().width / 2;
+        length = halfWidth * 2;
         if (hitboxData != null && !hitboxData.isEmpty()) {
-            spawnHitBoxes(hitboxData);
+            spawnHitBoxes(hitboxData, halfWidth);
         }
         makeAttackBounds();
         makeBoundingBoxForCulling();
     }
 
-    private void spawnHitBoxes(@NotNull List<HitboxData> hitboxesData) {
+    private void spawnHitBoxes(@NotNull List<HitboxData> hitboxesData, float halfWidth) {
         float maxFrustumWidthRadius = 0;
         float maxFrustumHeight = 0;
+        double front = halfWidth;
+        double back = -halfWidth;
         for (HitboxData hitboxData : hitboxesData) {
             if (hitboxData.isAttackBox()) {
                 attackBoxData.addAttackBox(hitboxData.ref(), hitboxData);
@@ -68,10 +73,13 @@ public class EntityHitboxDataInternal<T extends Mob & MultiPartEntity<T>> implem
                 if (h > maxFrustumHeight) {
                     maxFrustumHeight = h;
                 }
+                front = Math.max(front, hitboxData.pos().z + hitboxData.width() / 2);
+                back = Math.min(back, hitboxData.pos().z - hitboxData.width() / 2);
             }
         }
         frustumWidthRadius = maxFrustumWidthRadius;
         frustumHeight = maxFrustumHeight;
+        length = (float) (front - back);
     }
 
     @Override
@@ -112,6 +120,11 @@ public class EntityHitboxDataInternal<T extends Mob & MultiPartEntity<T>> implem
     @Override
     public float getHeadRadius() {
         return headRadius;
+    }
+
+    @Override
+    public float getLength() {
+        return length;
     }
 
     @Override

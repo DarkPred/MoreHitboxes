@@ -1,6 +1,7 @@
 package com.github.darkpred.morehitboxes.api;
 
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.ApiStatus;
@@ -62,6 +63,17 @@ public interface EntityHitboxData<T extends Mob & MultiPartEntity<T>> {
      * @return the scaled distance to the farthest head part
      */
     float getHeadRadius();
+
+    /**
+     * Returns the length of the mob from the frontmost to the backmost point of its hitbox parts and the bounding box
+     * of its {@link EntityType}. This value has to be multiplied by {@link Mob#getScale()} if the scale is not 1
+     * <p>
+     * The returned value could be used when {@link Entity#getBoundingBox()} is a lot shorter than the mobs model. It is
+     * calculated once when the parts are created
+     *
+     * @return the unscaled length of the mob or the width of its bounding box if it has no hitbox parts
+     */
+    float getLength();
 
     /**
      * Returns {@code true} if at least one {@link MultiPart} has been added
