@@ -1,5 +1,6 @@
 name: Bug report
 description: Report something that does not work as intended
+type: Bug
 labels:
   - bug
 assignees:
@@ -9,8 +10,7 @@ body:
     attributes:
       value: |
         **"Exit code 1" on its own tells us nothing.** Please attach your `latest.log` and, if the game crashed, the crash report. 
-        See [How to get log files](https://github.com/TeamFossilsArcheology/FossilsArcheologyRevival/wiki/How-to-get-log-files)
-        if you don't know where to find them.
+        See [How to get log files](https://github.com/TeamFossilsArcheology/FossilsArcheologyRevival/wiki/How-to-get-log-files) if you don't know where to find them.
         
         If the bug only happens together with another mod, please use the **Mod compatibility (bug)** template instead.
   - type: checkboxes
@@ -45,6 +45,15 @@ body:
         - Fabric
     validations:
       required: true
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Where does it happen?
+      options:
+        - Singleplayer
+        - Multiplayer (dedicated server)
+        - Multiplayer (LAN)
+        - Not sure
   - type: input
     id: mod-version
     attributes:
@@ -79,15 +88,6 @@ body:
       description: What did you expect to happen instead?
     validations:
       required: true
-  - type: dropdown
-    id: environment
-    attributes:
-      label: Where does it happen?
-      options:
-        - Singleplayer
-        - Multiplayer (dedicated server)
-        - Multiplayer (LAN)
-        - Not sure
   - type: textarea
     id: logs
     attributes:
