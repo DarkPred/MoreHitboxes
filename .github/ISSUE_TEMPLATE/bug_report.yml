@@ -18,7 +18,7 @@ body:
     attributes:
       label: Before submitting
       options:
-        - label: I have searched the [existing issues](https://github.com/DarkPred/MoreHitboxes/issues) and this bug has not been reported yet.
+        - label: I have searched the [existing issues](https://github.com/DarkPred/MoreHitboxes/issues?q=is%3Aissue) and this bug has not been reported yet.
           required: true
         - label: I am using the latest version of the mod available for my Minecraft version. If not explain why
           required: true

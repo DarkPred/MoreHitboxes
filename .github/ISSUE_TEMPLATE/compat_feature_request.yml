@@ -16,7 +16,7 @@ body:
     attributes:
       label: Before submitting
       options:
-        - label: I have searched the [existing issues](https://github.com/DarkPred/MoreHitboxes/issues)and this has not been suggested yet.
+        - label: I have searched the [existing issues](https://github.com/DarkPred/MoreHitboxes/issues?q=is%3Aissue) and this has not been suggested yet.
           required: true
   - type: input
     id: other-mod
