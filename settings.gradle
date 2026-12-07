@@ -36,4 +36,4 @@ plugins {
 }
 
 rootProject.name = 'morehitboxes'
-include("common", "fabric", "forge")
+include("common", "fabric", "forge", "neoforge")

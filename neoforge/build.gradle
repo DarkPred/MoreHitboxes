@@ -1,0 +1,87 @@
+import net.darkhax.curseforgegradle.TaskPublishCurseForge
+
+plugins {
+    id 'multiloader-loader'
+    alias(libs.plugins.moddev)
+    alias(libs.plugins.minotaur)
+    alias(libs.plugins.curseforgegradle)
+}
+
+neoForge {
+    version = libs.versions.neoforge.asProvider().get()
+
+    parchment {
+        minecraftVersion = parchment_mc_version
+        mappingsVersion = libs.versions.parchment.get()
+    }
+
+    runs {
+        configureEach {
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            logLevel = org.slf4j.event.Level.DEBUG
+            ideName = "NeoForge ${it.name.capitalize()} (${project.path})" // Unify the run config names with fabric
+        }
+        client {
+            client()
+        }
+        server {
+            server()
+            programArgument '--nogui'
+        }
+    }
+
+    mods {
+        "$mod_id" {
+            sourceSet(sourceSets.main)
+        }
+    }
+}
+
+sourceSets.main.resources { srcDir 'src/generated/resources' }
+
+// Dependencies only needed in dev runs. Unlike runtimeOnly, these don't end up in the published POM
+configurations {
+    localRuntime
+    runtimeClasspath.extendsFrom localRuntime
+}
+
+dependencies {
+    compileOnly libs.auto.service
+    annotationProcessor libs.auto.service
+    compileOnly libs.geckolib.neoforge
+    localRuntime libs.geckolib.neoforge
+}
+
+modrinth {
+    token = "${project.findProperty("MODRINTH_TOKEN") ?: "no value"}"
+    projectId = "BOVAW87Z"
+    versionNumber.set("$minecraft_version-$mod_version-${project.name}")
+    versionType.set("release")
+    uploadFile.set(tasks.jar)
+    versionName = "$mod_version for NeoForge $minecraft_version"
+    gameVersions = game_versions.split(",").toList()
+    loaders = ["neoforge"]
+    debugMode = true
+    dependencies {
+        optional.project("geckolib")
+    }
+    changelog = providers.fileContents(rootProject.layout.projectDirectory.file("CHANGELOG.md")).asText
+}
+tasks.register('publishCurseForge', TaskPublishCurseForge) {
+    group = "publishing"
+    description = "Publishes jar to CurseForge"
+    apiToken = project.findProperty("CURSEFORGE_TOKEN") ?: "no value"
+    debugMode = true
+    var mainFile = upload(1115989, tasks.jar)
+    mainFile.addGameVersion(game_versions.split(","))
+    mainFile.addModLoader("NeoForge")
+    mainFile.displayName = "$mod_version for NeoForge $minecraft_version"
+    mainFile.changelog = rootProject.file("CHANGELOG.md").text
+    mainFile.changelogType = "markdown"
+    mainFile.releaseType = "release"
+    mainFile.addOptional("geckolib")
+}
+
+tasks.named("publish") {
+    finalizedBy("modrinth", "publishCurseForge")
+}

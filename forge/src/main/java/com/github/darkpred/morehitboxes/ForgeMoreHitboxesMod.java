@@ -9,30 +9,26 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.OnDatapackSyncEvent;
-import net.minecraftforge.fml.DistExecutor;
+import net.minecraftforge.event.network.CustomPayloadEvent;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.loading.FMLLoader;
-import net.minecraftforge.network.NetworkEvent;
-import net.minecraftforge.network.NetworkRegistry;
+import net.minecraftforge.network.ChannelBuilder;
+import net.minecraftforge.network.NetworkDirection;
 import net.minecraftforge.network.PacketDistributor;
-import net.minecraftforge.network.simple.SimpleChannel;
+import net.minecraftforge.network.SimpleChannel;
 import org.jetbrains.annotations.ApiStatus;
 
 import java.util.List;
 import java.util.Map;
-import java.util.function.Supplier;
 
 @ApiStatus.Internal
 @Mod(MoreHitboxesMod.MOD_ID)
 public class ForgeMoreHitboxesMod {
-    private static final String PROTOCOL_VERSION = "1";
-    public static final SimpleChannel INSTANCE = NetworkRegistry.newSimpleChannel(
-            new ResourceLocation(MoreHitboxesMod.MOD_ID, "main"),
-            () -> PROTOCOL_VERSION,
-            PROTOCOL_VERSION::equals,
-            PROTOCOL_VERSION::equals
-    );
+    private static final int PROTOCOL_VERSION = 1;
+    public static final SimpleChannel INSTANCE = ChannelBuilder.named(new ResourceLocation(MoreHitboxesMod.MOD_ID, "main"))
+            .networkProtocolVersion(PROTOCOL_VERSION)
+            .simpleChannel();
 
     public ForgeMoreHitboxesMod() {
         MoreHitboxesMod.init();
@@ -40,15 +36,19 @@ public class ForgeMoreHitboxesMod {
             MinecraftForge.EVENT_BUS.addListener(GeckoLibEvents::incrementCurrentRenderTick);
         }
         MinecraftForge.EVENT_BUS.addListener(this::onDatapackSyncEvent);
-        INSTANCE.registerMessage(0, SyncHitboxDataMessage.class, SyncHitboxDataMessage::write, SyncHitboxDataMessage::new, SyncHitboxDataMessage::handle);
+        INSTANCE.messageBuilder(SyncHitboxDataMessage.class, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(SyncHitboxDataMessage::write)
+                .decoder(SyncHitboxDataMessage::new)
+                .consumerMainThread(SyncHitboxDataMessage::handle)
+                .add();
     }
 
     private void onDatapackSyncEvent(OnDatapackSyncEvent event) {
         if (event.getPlayer() != null) {
-            INSTANCE.send(PacketDistributor.PLAYER.with(event::getPlayer), new SyncHitboxDataMessage(HitboxDataLoader.HITBOX_DATA.getHitboxData()));
+            INSTANCE.send(new SyncHitboxDataMessage(HitboxDataLoader.HITBOX_DATA.getHitboxData()), PacketDistributor.PLAYER.with(event.getPlayer()));
         } else {
             for (ServerPlayer player : event.getPlayerList().getPlayers()) {
-                INSTANCE.send(PacketDistributor.PLAYER.with(() -> player), new SyncHitboxDataMessage(HitboxDataLoader.HITBOX_DATA.getHitboxData()));
+                INSTANCE.send(new SyncHitboxDataMessage(HitboxDataLoader.HITBOX_DATA.getHitboxData()), PacketDistributor.PLAYER.with(player));
             }
         }
 
@@ -69,9 +69,8 @@ public class ForgeMoreHitboxesMod {
             HitboxDataLoader.HITBOX_DATA.writeBuf(buf);
         }
 
-        public void handle(Supplier<NetworkEvent.Context> ctx) {
-            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> HitboxDataLoader.HITBOX_DATA.replaceData(hitboxes)));
-            ctx.get().setPacketHandled(true);
+        public void handle(CustomPayloadEvent.Context ctx) {
+            HitboxDataLoader.HITBOX_DATA.replaceData(hitboxes);
         }
     }
 }
