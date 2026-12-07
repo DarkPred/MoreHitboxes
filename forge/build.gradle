@@ -80,7 +80,7 @@ mixin {
     config "${mod_id}.mixins.json"
 }
 
-tasks.withType(JavaCompile).configureEach {
+tasks.named("compileJava", JavaCompile) {
     source(project(":common").sourceSets.main.allSource)
 }
 

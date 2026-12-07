@@ -63,7 +63,7 @@ processResources {
     from project(":common").sourceSets.main.resources
 }
 
-tasks.withType(JavaCompile).configureEach {
+tasks.named("compileJava", JavaCompile) {
     source(project(":common").sourceSets.main.allSource)
 }
 javadoc {
