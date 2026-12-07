@@ -32,6 +32,7 @@ public abstract class PlayerMixin {
 
     /**
      * Replace the hurt call to the parent entity
+     * @see com.github.darkpred.morehitboxes.api.MultiPartEntity#partHurt
      */
     @ModifyReceiver(method = "attack", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;hurt(Lnet/minecraft/world/damagesource/DamageSource;F)Z"))
     private Entity attackMultiPart(Entity target, DamageSource source, float amount, @Share("part") LocalRef<Entity> partRef) {

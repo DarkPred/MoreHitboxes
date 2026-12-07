@@ -9,11 +9,9 @@ import net.fabricmc.mappingio.tree.MappingTreeView
 import net.fabricmc.mappingio.tree.MemoryMappingTree
 
 plugins {
-    id 'fabric-loom' version '1.7-SNAPSHOT'
-    id 'maven-publish'
-    id 'idea'
-    id "com.modrinth.minotaur" version "2.+"
-    id "net.darkhax.curseforgegradle" version "1.1.25"
+    alias(libs.plugins.loom)
+    alias(libs.plugins.minotaur)
+    alias(libs.plugins.curseforgegradle)
 }
 
 
@@ -21,10 +19,10 @@ dependencies {
     minecraft "com.mojang:minecraft:$minecraft_version"
     mappings(loom.layered {
         officialMojangMappings()
-        parchment("org.parchmentmc.data:parchment-$parchment_mc_version:$parchment_date@zip")
+        parchment("org.parchmentmc.data:parchment-$parchment_mc_version:${libs.versions.parchment.get()}@zip")
         addLayer(new FixGeckoLibSpec())
     })
-    modImplementation "net.fabricmc:fabric-loader:$fabric_loader_version"
+    modImplementation libs.fabric.loader
     Set<String> apiModules = [
             "fabric-api-base",
             "fabric-lifecycle-events-v1",
@@ -32,13 +30,15 @@ dependencies {
             "fabric-networking-api-v1"
     ]
     apiModules.forEach {
-        modImplementation(fabricApi.module(it, "$fabric_api_version+$minecraft_version"))
+        modImplementation fabricApi.module(it, libs.versions.fabric.api.get())
     }
-    modRuntimeOnly "net.fabricmc.fabric-api:fabric-api:$fabric_api_version+$minecraft_version"
+    modRuntimeOnly libs.fabric.api
 
     compileOnly project(":common")
-    compileOnly annotationProcessor('com.google.auto.service:auto-service:1.1.1')
-    modCompileOnly "software.bernie.geckolib:geckolib-fabric-1.19:$gecko_lib_version"
+    compileOnly libs.auto.service
+    annotationProcessor libs.auto.service
+    modCompileOnly libs.geckolib.fabric
+    compileOnly libs.jsr305
 }
 
 loom {
@@ -59,7 +59,11 @@ loom {
     accessWidenerPath = file("src/main/resources/${mod_id}.accesswidener")
 }
 
-tasks.withType(JavaCompile) {
+processResources {
+    from project(":common").sourceSets.main.resources
+}
+
+tasks.named("compileJava", JavaCompile) {
     source(project(":common").sourceSets.main.allSource)
 }
 javadoc {
@@ -70,7 +74,7 @@ javadoc {
 }
 
 modrinth {
-    token = "${project.property("MODRINTH_TOKEN")}" ?: "no value"
+    token = "${project.findProperty("MODRINTH_TOKEN") ?: "no value"}"
     projectId = "BOVAW87Z"
     versionNumber.set("$minecraft_version-$mod_version-${project.name}")
     versionType.set("release")
@@ -81,12 +85,12 @@ modrinth {
     dependencies {
         optional.project("geckolib")
     }
-    changelog.set(rootProject.file("CHANGELOG.md").text)
+    changelog = providers.fileContents(rootProject.layout.projectDirectory.file("CHANGELOG.md")).asText
 }
 tasks.register('publishCurseForge', TaskPublishCurseForge) {
     group = "publishing"
     description = "Publishes jar to CurseForge"
-    apiToken = project.property("CURSEFORGE_TOKEN") ?: "no value"
+    apiToken = project.findProperty("CURSEFORGE_TOKEN") ?: "no value"
     debugMode = true
     var mainFile = upload(1115989, tasks.remapJar)
     mainFile.addGameVersion(game_versions.split(","))
@@ -101,31 +105,6 @@ tasks.named("publish") {
     finalizedBy("modrinth", "publishCurseForge")
 }
 
-publishing {
-    publications {
-        mavenJava(MavenPublication) {
-            groupId project.group
-            artifactId "$archives_name-${project.name}-$minecraft_version"
-            version version
-            from components.java
-        }
-    }
-
-    repositories {
-        if (project.hasProperty("cloudsmith_username") && project.hasProperty("cloudsmith_token")) {
-            maven {
-                name = "Cloudsmith"
-                url = "https://maven.cloudsmith.io/darkpred-mods/more-hitboxes/"
-                credentials {
-                    username = project.property("cloudsmith_username")
-                    password = project.property("cloudsmith_token")
-                }
-            }
-        } else {
-            mavenLocal()
-        }
-    }
-}
 
 class FixGeckoLibSpec implements MappingsSpec<FixGeckoLibLayer> {
 

@@ -22,9 +22,13 @@ import org.jetbrains.annotations.Nullable;
 
 @ApiStatus.Internal
 public class FabricMultiPart<T extends Mob & MultiPartEntity<T>> extends Entity implements MultiPart<T> {
+    @NotNull
     public final T parent;
+    @NotNull
     private final EntityDimensions size;
+    @NotNull
     private final Vec3 offset;
+    @NotNull
     private final String partName;
     @Nullable
     private AnimationOverride animationOverride;
@@ -86,27 +90,27 @@ public class FabricMultiPart<T extends Mob & MultiPartEntity<T>> extends Entity 
     }
 
     @Override
-    public String getPartName() {
+    public @NotNull String getPartName() {
         return partName;
     }
 
     @Override
-    public T getParent() {
+    public @NotNull T getParent() {
         return parent;
     }
 
     @Override
-    public Entity getEntity() {
+    public @NotNull Entity getEntity() {
         return this;
     }
 
     @Override
-    public Vec3 getOffset() {
+    public @NotNull Vec3 getOffset() {
         return offset;
     }
 
     @Override
-    public void setOverride(AnimationOverride newOverride) {
+    public void setOverride(@NotNull AnimationOverride newOverride) {
         if (animationOverride != null && (animationOverride.scaleH() != newOverride.scaleH() || animationOverride.scaleW() != newOverride.scaleW())) {
             animationOverride = newOverride;
             refreshDimensions();
@@ -145,7 +149,7 @@ public class FabricMultiPart<T extends Mob & MultiPartEntity<T>> extends Entity 
     public static class FabricMultiPartFactory implements MultiPart.Factory {
 
         @Override
-        public <T extends Mob & MultiPartEntity<T>> MultiPart<T> create(T parent, HitboxData hitboxData) {
+        public <T extends Mob & MultiPartEntity<T>> MultiPart<T> create(@NotNull T parent, @NotNull HitboxData hitboxData) {
             return new FabricMultiPart<>(parent, hitboxData);
         }
     }

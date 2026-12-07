@@ -12,8 +12,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.NotNull;
 
-import java.util.HashMap;
 import java.util.Map;
 
 @ApiStatus.Internal
@@ -28,33 +28,33 @@ public class AttackBoxDataInternal<T extends Mob & MultiPartEntity<T>> implement
     }
 
     @Override
-    public void addAttackBox(String ref, HitboxData hitboxData) {
+    public void addAttackBox(@NotNull String ref, @NotNull HitboxData hitboxData) {
         attackBoxes.put(ref, hitboxData);
     }
 
     @Override
-    public HitboxData getAttackBox(String ref) {
+    public HitboxData getAttackBox(@NotNull String ref) {
         return attackBoxes.get(ref);
     }
 
     @Override
-    public void moveActiveAttackBox(HitboxData attackBox, Vec3 worldPos) {
+    public void moveActiveAttackBox(@NotNull HitboxData attackBox, @NotNull Vec3 worldPos) {
         activeAttackBoxes.put(attackBox, worldPos);
     }
 
     @Override
-    public boolean isAttackBoxActive(HitboxData attackBox) {
+    public boolean isAttackBoxActive(@NotNull HitboxData attackBox) {
         return activeAttackBoxes.containsKey(attackBox);
     }
 
     @Override
-    public void activateAttackBoxes(Level level, double attackDuration) {
+    public void activateAttackBoxes(@NotNull Level level, double attackDuration) {
         attackBoxes.values().forEach(hitbox -> activeAttackBoxes.put(hitbox, Vec3.ZERO));
         attackBoxEndTime = (long) (level.getGameTime() + attackDuration);
     }
 
     @Override
-    public void clientTick(Level level) {
+    public void clientTick(@NotNull Level level) {
         if (level.getGameTime() > attackBoxEndTime) {
             activeAttackBoxes.clear();
         }
@@ -73,7 +73,7 @@ public class AttackBoxDataInternal<T extends Mob & MultiPartEntity<T>> implement
     }
 
     @Override
-    public Map<HitboxData, Vec3> getActiveBoxes() {
+    public @NotNull Map<HitboxData, Vec3> getActiveBoxes() {
         return activeAttackBoxes;
     }
 
