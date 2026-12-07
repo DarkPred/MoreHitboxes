@@ -1,17 +1,15 @@
 import net.darkhax.curseforgegradle.TaskPublishCurseForge
 
 plugins {
-    id 'idea'
-    id 'maven-publish'
-    id 'net.minecraftforge.gradle' version '[6.0,6.2)'
-    id 'org.parchmentmc.librarian.forgegradle' version '1.+'
-    id 'org.spongepowered.mixin' version '0.7.+'
-    id 'com.modrinth.minotaur' version '2.+'
-    id 'net.darkhax.curseforgegradle' version '1.1.25'
+    alias(libs.plugins.forgegradle)
+    alias(libs.plugins.librarian)
+    alias(libs.plugins.mixingradle)
+    alias(libs.plugins.minotaur)
+    alias(libs.plugins.curseforgegradle)
 }
 
 minecraft {
-    mappings channel: 'parchment', version: "$parchment_date-$parchment_mc_version"
+    mappings channel: 'parchment', version: "${libs.versions.parchment.get()}-$parchment_mc_version"
 
     runs {
         client {
@@ -62,17 +60,19 @@ minecraft {
 sourceSets.main.resources { srcDir 'src/generated/resources' }
 
 dependencies {
-    minecraft "net.minecraftforge:forge:$minecraft_version-$forge_version"
+    minecraft libs.forge
 
-    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
-    compileOnly annotationProcessor("io.github.llamalad7:mixinextras-common:0.4.1")
-    implementation jarJar("io.github.llamalad7:mixinextras-forge:0.4.1") {
-        jarJar.ranged(it, "[0.4.1,)")
+    annotationProcessor(variantOf(libs.mixin) { classifier("processor") })
+    compileOnly libs.mixinextras.common
+    annotationProcessor libs.mixinextras.common
+    implementation jarJar(libs.mixinextras.forge.get()) {
+        jarJar.ranged(it, "[${libs.versions.mixinextras.get()},)")
     }
 
     compileOnly project(":common")
-    compileOnly annotationProcessor('com.google.auto.service:auto-service:1.1.1')
-    compileOnly fg.deobf("software.bernie.geckolib:geckolib-forge-1.18:3.0.57")
+    compileOnly libs.auto.service
+    annotationProcessor libs.auto.service
+    compileOnly fg.deobf(libs.geckolib.forge.get())
 }
 
 mixin {
@@ -84,31 +84,11 @@ tasks.withType(JavaCompile).configureEach {
     source(project(":common").sourceSets.main.allSource)
 }
 
-def properties = [
-        minecraft_version: minecraft_version, minecraft_version_range_lower: minecraft_version_range_lower,
-        minecraft_version_range_upper: minecraft_version_range_upper,
-        forge_loader_version_range: forge_loader_version_range, forge_version_range: forge_version_range,
-        mod_id: mod_id, mod_name: mod_name, mod_license: mod_license, mod_version: mod_version,
-        mod_author: mod_author, mod_description: mod_description
-]
 processResources {
     from project(":common").sourceSets.main.resources
-    for (final def property in properties) {
-        inputs.property(property.getKey(), property.getValue())
-    }
-
-    filesMatching(["META-INF/mods.toml", "pack.mcmeta"]) {
-        expand(properties)
-    }
 }
 
 javadoc {
-    /*classpath = project.sourceSets.main.compileClasspath.filter{
-        if (it.name.contains("gecko")) {
-            return false;
-        }
-        return true;
-    }*/
     source project(":common").sourceSets.main.allJava
     source project.sourceSets.main.allJava
     exclude("**/mixin/**")
@@ -126,7 +106,7 @@ jar.finalizedBy('reobfJar')
 tasks.jarJar.finalizedBy('reobfJarJar')
 
 modrinth {
-    token = "${project.property("MODRINTH_TOKEN")}" ?: "no value"
+    token = "${project.findProperty("MODRINTH_TOKEN") ?: "no value"}"
     projectId = "BOVAW87Z"
     versionNumber.set("$minecraft_version-$mod_version-${project.name}")
     versionType.set("release")
@@ -137,12 +117,12 @@ modrinth {
     dependencies {
         optional.project("geckolib")
     }
-    changelog.set(rootProject.file("CHANGELOG.md").text)
+    changelog = providers.fileContents(rootProject.layout.projectDirectory.file("CHANGELOG.md")).asText
 }
 tasks.register('publishCurseForge', TaskPublishCurseForge) {
     group = "publishing"
     description = "Publishes jar to CurseForge"
-    apiToken = project.property("CURSEFORGE_TOKEN") ?: "no value"
+    apiToken = project.findProperty("CURSEFORGE_TOKEN") ?: "no value"
     debugMode = true
     var mainFile = upload(1115989, tasks.jarJar)
     mainFile.addGameVersion(game_versions.split(","))
@@ -157,36 +137,13 @@ tasks.named("publish") {
     finalizedBy("modrinth", "publishCurseForge")
 }
 
-publishing {
-    publications {
-        mavenJava(MavenPublication) {
-            groupId project.group
-            artifactId "$archives_name-${project.name}-$minecraft_version"
-            version version
-            artifact tasks.jarJar
-            from components.java
-            pom.withXml {
-                asNode().dependencies.dependency.each { dep ->
-                    if(dep.artifactId.last().value().last() in ["forge", "mixinextras-forge"]) {
-                        assert dep.parent().remove(dep)
-                    }
-                }
+publishing.publications.mavenJava {
+    artifact tasks.jarJar
+    pom.withXml {
+        asNode().dependencies.dependency.each { dep ->
+            if (dep.artifactId.last().value().last() in ["forge", "mixinextras-forge"]) {
+                assert dep.parent().remove(dep)
             }
-        }
-    }
-
-    repositories {
-        if (project.hasProperty("cloudsmith_username") && project.hasProperty("cloudsmith_token")) {
-            maven {
-                name = "Cloudsmith"
-                url = "https://maven.cloudsmith.io/darkpred-mods/more-hitboxes/"
-                credentials {
-                    username = project.property("cloudsmith_username")
-                    password = project.property("cloudsmith_token")
-                }
-            }
-        } else {
-            mavenLocal()
         }
     }
 }

@@ -25,13 +25,13 @@
     "morehitboxes.mixins.json"
   ],
   "depends": {
-    "fabricloader": ">=${fabric_loader_version_range}",
+    "fabricloader": ">=${fabric_loader_min}",
     "minecraft": "~${minecraft_version_range_lower}",
-    "java": ">=17",
+    "java": ">=${java_version}",
     "fabric": "*"
   },
   "suggests": {
-    "geckolib3": ">=3.0.80"
+    "geckolib3": ">=${geckolib_fabric_min}"
   }
 }
   
