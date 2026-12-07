@@ -81,19 +81,19 @@ public class HitboxDataLoader extends SimpleJsonResourceReloadListener {
      *
      * @param dataMap the new hitbox data
      */
-    public void replaceData(Map<ResourceLocation, List<HitboxData>> dataMap) {
+    public void replaceData(@NotNull Map<ResourceLocation, List<HitboxData>> dataMap) {
         hitboxData = ImmutableMap.copyOf(dataMap);
     }
 
-    public static List<HitboxData> readBuf(FriendlyByteBuf buf) {
+    public static List<HitboxData> readBuf(@NotNull FriendlyByteBuf buf) {
         return buf.readList(HitboxData::readBuf);
     }
 
-    private static void writeBuf(FriendlyByteBuf buf, List<HitboxData> hitboxes) {
+    private static void writeBuf(@NotNull FriendlyByteBuf buf, @NotNull List<HitboxData> hitboxes) {
         buf.writeCollection(hitboxes, HitboxData::writeBuf);
     }
 
-    public void writeBuf(FriendlyByteBuf buf) {
+    public void writeBuf(@NotNull FriendlyByteBuf buf) {
         buf.writeMap(hitboxData, (buffer, key) -> buf.writeResourceLocation(key), HitboxDataLoader::writeBuf);
     }
 }

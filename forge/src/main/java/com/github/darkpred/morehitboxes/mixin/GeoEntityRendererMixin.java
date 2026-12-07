@@ -34,7 +34,7 @@ public abstract class GeoEntityRendererMixin<T extends Entity & GeoAnimatable> {
     @Inject(method = "renderRecursively(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/entity/Entity;Lsoftware/bernie/geckolib/cache/object/GeoBone;Lnet/minecraft/client/renderer/RenderType;Lnet/minecraft/client/renderer/MultiBufferSource;Lcom/mojang/blaze3d/vertex/VertexConsumer;ZFIIFFFF)V",
             require = 0, remap = false, at = @At(value = "INVOKE", shift = At.Shift.AFTER,
             target = "Lsoftware/bernie/geckolib/cache/object/GeoBone;setModelSpaceMatrix(Lorg/joml/Matrix4f;)V"))
-    public void getBonePositions(PoseStack poseStack, T animatable, GeoBone bone, RenderType renderType, MultiBufferSource bufferSource, VertexConsumer buffer,
+    private void getBonePositions(PoseStack poseStack, T animatable, GeoBone bone, RenderType renderType, MultiBufferSource bufferSource, VertexConsumer buffer,
                                  boolean isReRender, float partialTick, int packedLight, int packedOverlay, float red,
                                  float green, float blue, float alpha, CallbackInfo ci, @Local(name = "localMatrix") Matrix4f localMatrix,
                                  @Share("localMatrix") LocalRef<Matrix4f> shared) {
@@ -47,7 +47,7 @@ public abstract class GeoEntityRendererMixin<T extends Entity & GeoAnimatable> {
     @WrapOperation(method = "renderRecursively(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/entity/Entity;Lsoftware/bernie/geckolib/cache/object/GeoBone;Lnet/minecraft/client/renderer/RenderType;Lnet/minecraft/client/renderer/MultiBufferSource;Lcom/mojang/blaze3d/vertex/VertexConsumer;ZFIIFFFF)V",
             require = 0, remap = false, at = @At(value = "INVOKE",
             target = "Lorg/joml/Matrix4f;translation(Lorg/joml/Vector3fc;)Lorg/joml/Matrix4f;"))
-    public Matrix4f getBonePositions(Matrix4f instance, Vector3fc offset, Operation<Matrix4f> original, @Share("localMatrix") LocalRef<Matrix4f> shared) {
+    private Matrix4f getBonePositions(Matrix4f instance, Vector3fc offset, Operation<Matrix4f> original, @Share("localMatrix") LocalRef<Matrix4f> shared) {
         //Only if no other mod has fixed the bug. Also need to reset the value for the 2nd call
         if (instance.equals(shared.get())) {
             shared.set(new Matrix4f(instance.translate(offset)));
@@ -59,7 +59,7 @@ public abstract class GeoEntityRendererMixin<T extends Entity & GeoAnimatable> {
     @Inject(method = "renderRecursively(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/entity/Entity;Lsoftware/bernie/geckolib/cache/object/GeoBone;Lnet/minecraft/client/renderer/RenderType;Lnet/minecraft/client/renderer/MultiBufferSource;Lcom/mojang/blaze3d/vertex/VertexConsumer;ZFIIFFFF)V",
             require = 0, remap = false, at = @At(value = "INVOKE", shift = At.Shift.AFTER,
             target = "Lsoftware/bernie/geckolib/renderer/GeoEntityRenderer;applyRenderLayersForBone(Lcom/mojang/blaze3d/vertex/PoseStack;Lsoftware/bernie/geckolib/core/animatable/GeoAnimatable;Lsoftware/bernie/geckolib/cache/object/GeoBone;Lnet/minecraft/client/renderer/RenderType;Lnet/minecraft/client/renderer/MultiBufferSource;Lcom/mojang/blaze3d/vertex/VertexConsumer;FII)V"))
-    public void getBonePositions(PoseStack poseStack, T animatable, GeoBone bone, RenderType renderType, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, float red, float green, float blue, float alpha, CallbackInfo ci) {
+    private void getBonePositions(PoseStack poseStack, T animatable, GeoBone bone, RenderType renderType, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, float red, float green, float blue, float alpha, CallbackInfo ci) {
         if (animatable instanceof GeckoLibMultiPartEntity<?> multiPartEntity) {
             if (animatable instanceof GeckoLibMultiPartMob multiPartMob && !multiPartMob.moreHitboxes$isNewRenderTick()) {
                 return;

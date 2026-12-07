@@ -8,6 +8,7 @@ import net.minecraft.util.AbortableIterationConsumer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.entity.*;
 import net.minecraft.world.phys.AABB;
+import org.jetbrains.annotations.NotNull;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -58,7 +59,7 @@ public abstract class TransientEntitySectionManagerMixin<T extends EntityAccess>
                     }
 
                     @Override
-                    public void onRemove(Entity.RemovalReason reason) {
+                    public void onRemove(Entity.@NotNull RemovalReason reason) {
                         if (!currentSection.remove(partEntity)) {
                             MoreHitboxesMod.LOGGER.warn("MultiPart {} wasn't found in section {} (destroying due to {})", partEntity, SectionPos.of(currentSectionKey), reason);
                         }
