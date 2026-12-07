@@ -2,17 +2,17 @@ import net.darkhax.curseforgegradle.TaskPublishCurseForge
 
 plugins {
     id 'multiloader-loader'
-    id 'net.neoforged.moddev' version '2.0.107'
-    id 'com.modrinth.minotaur'
-    id 'net.darkhax.curseforgegradle'
+    alias(libs.plugins.moddev)
+    alias(libs.plugins.minotaur)
+    alias(libs.plugins.curseforgegradle)
 }
 
 neoForge {
-    version = neoforge_version
+    version = libs.versions.neoforge.asProvider().get()
 
     parchment {
         minecraftVersion = parchment_mc_version
-        mappingsVersion = parchment_date
+        mappingsVersion = libs.versions.parchment.get()
     }
 
     runs {
@@ -32,6 +32,7 @@ neoForge {
             programArgument '--nogui'
         }
     }
+
     mods {
         "$mod_id" {
             sourceSet(sourceSets.main)
@@ -41,18 +42,26 @@ neoForge {
 
 sourceSets.main.resources { srcDir 'src/generated/resources' }
 
-dependencies {
-    compileOnly "software.bernie.geckolib:geckolib-neoforge-$minecraft_version:$gecko_lib_version"
+// Dependencies only needed in dev runs. Unlike runtimeOnly, these don't end up in the published POM
+configurations {
+    localRuntime
+    runtimeClasspath.extendsFrom localRuntime
+}
 
-    compileOnly annotationProcessor('com.google.auto.service:auto-service:1.1.1')
+dependencies {
+    compileOnly libs.auto.service
+    annotationProcessor libs.auto.service
+    compileOnly libs.jsr305
+    compileOnly libs.geckolib.neoforge
+    localRuntime libs.geckolib.neoforge
 }
 
 modrinth {
-    token = "${project.property("MODRINTH_TOKEN")}" ?: "no value"
+    token = "${project.findProperty("MODRINTH_TOKEN") ?: "no value"}"
     projectId = "BOVAW87Z"
     versionNumber.set("$minecraft_version-$mod_version-${project.name}")
     versionType.set("release")
-    uploadFile.set(tasks.jarJar)
+    uploadFile.set(tasks.jar)
     versionName = "$mod_version for NeoForge $minecraft_version"
     gameVersions = game_versions.split(",").toList()
     loaders = ["neoforge"]
@@ -60,14 +69,14 @@ modrinth {
     dependencies {
         optional.project("geckolib")
     }
-    changelog.set(rootProject.file("CHANGELOG.md").text)
+    changelog = providers.fileContents(rootProject.layout.projectDirectory.file("CHANGELOG.md")).asText
 }
 tasks.register('publishCurseForge', TaskPublishCurseForge) {
     group = "publishing"
     description = "Publishes jar to CurseForge"
-    apiToken = project.property("CURSEFORGE_TOKEN") ?: "no value"
+    apiToken = project.findProperty("CURSEFORGE_TOKEN") ?: "no value"
     debugMode = true
-    var mainFile = upload(1115989, tasks.jarJar)
+    var mainFile = upload(1115989, tasks.jar)
     mainFile.addGameVersion(game_versions.split(","))
     mainFile.addModLoader("NeoForge")
     mainFile.displayName = "$mod_version for NeoForge $minecraft_version"
@@ -79,37 +88,4 @@ tasks.register('publishCurseForge', TaskPublishCurseForge) {
 
 tasks.named("publish") {
     finalizedBy("modrinth", "publishCurseForge")
-}
-
-publishing {
-    publications {
-        mavenJava(MavenPublication) {
-            groupId project.group
-            artifactId "$archives_name-${project.name}-$minecraft_version"
-            version version
-            from components.java
-            pom.withXml {
-                asNode().dependencies.dependency.each { dep ->
-                    /*if(dep.artifactId.last().value().last() in ["forge", "mixinextras-forge"]) {
-                        assert dep.parent().remove(dep)
-                    }*/
-                }
-            }
-        }
-    }
-
-    repositories {
-        if (project.hasProperty("cloudsmith_username") && project.hasProperty("cloudsmith_token")) {
-            maven {
-                name = "Cloudsmith"
-                url = "https://maven.cloudsmith.io/darkpred-mods/more-hitboxes/"
-                credentials {
-                    username = project.property("cloudsmith_username")
-                    password = project.property("cloudsmith_token")
-                }
-            }
-        } else {
-            mavenLocal()
-        }
-    }
 }

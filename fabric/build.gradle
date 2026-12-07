@@ -2,19 +2,18 @@ import net.darkhax.curseforgegradle.TaskPublishCurseForge
 
 plugins {
     id 'multiloader-loader'
-    id 'fabric-loom' version '1.7-SNAPSHOT'
-    id "com.modrinth.minotaur"
-    id "net.darkhax.curseforgegradle"
+    alias(libs.plugins.loom)
+    alias(libs.plugins.minotaur)
+    alias(libs.plugins.curseforgegradle)
 }
-
 
 dependencies {
     minecraft "com.mojang:minecraft:$minecraft_version"
     mappings(loom.layered {
         officialMojangMappings()
-        parchment("org.parchmentmc.data:parchment-$parchment_mc_version:$parchment_date@zip")
+        parchment("org.parchmentmc.data:parchment-$parchment_mc_version:${libs.versions.parchment.get()}@zip")
     })
-    modImplementation "net.fabricmc:fabric-loader:$fabric_loader_version"
+    modImplementation libs.fabric.loader
     Set<String> apiModules = [
             "fabric-api-base",
             "fabric-lifecycle-events-v1",
@@ -22,13 +21,15 @@ dependencies {
             "fabric-networking-api-v1"
     ]
     apiModules.forEach {
-        modImplementation(fabricApi.module(it, "$fabric_api_version+$minecraft_version"))
+        modImplementation fabricApi.module(it, libs.versions.fabric.api.get())
     }
-    modRuntimeOnly "net.fabricmc.fabric-api:fabric-api:$fabric_api_version+$minecraft_version"
+    modRuntimeOnly libs.fabric.api
 
-    modCompileOnly "software.bernie.geckolib:geckolib-fabric-$minecraft_version:$gecko_lib_version"
-
-    compileOnly annotationProcessor('com.google.auto.service:auto-service:1.1.1')
+    compileOnly libs.auto.service
+    annotationProcessor libs.auto.service
+    modCompileOnly libs.geckolib.fabric
+    //modLocalRuntime libs.geckolib.fabric
+    compileOnly libs.jsr305
 }
 
 loom {
@@ -56,7 +57,7 @@ loom {
 }
 
 modrinth {
-    token = "${project.property("MODRINTH_TOKEN")}" ?: "no value"
+    token = "${project.findProperty("MODRINTH_TOKEN") ?: "no value"}"
     projectId = "BOVAW87Z"
     versionNumber.set("$minecraft_version-$mod_version-${project.name}")
     versionType.set("release")
@@ -67,12 +68,12 @@ modrinth {
     dependencies {
         optional.project("geckolib")
     }
-    changelog.set(rootProject.file("CHANGELOG.md").text)
+    changelog = providers.fileContents(rootProject.layout.projectDirectory.file("CHANGELOG.md")).asText
 }
 tasks.register('publishCurseForge', TaskPublishCurseForge) {
     group = "publishing"
     description = "Publishes jar to CurseForge"
-    apiToken = project.property("CURSEFORGE_TOKEN") ?: "no value"
+    apiToken = project.findProperty("CURSEFORGE_TOKEN") ?: "no value"
     debugMode = true
     var mainFile = upload(1115989, tasks.remapJar)
     mainFile.addGameVersion(game_versions.split(","))
@@ -87,28 +88,3 @@ tasks.named("publish") {
     finalizedBy("modrinth", "publishCurseForge")
 }
 
-publishing {
-    publications {
-        mavenJava(MavenPublication) {
-            groupId project.group
-            artifactId "$archives_name-${project.name}-$minecraft_version"
-            version version
-            from components.java
-        }
-    }
-
-    repositories {
-        if (project.hasProperty("cloudsmith_username") && project.hasProperty("cloudsmith_token")) {
-            maven {
-                name = "Cloudsmith"
-                url = "https://maven.cloudsmith.io/darkpred-mods/more-hitboxes/"
-                credentials {
-                    username = project.property("cloudsmith_username")
-                    password = project.property("cloudsmith_token")
-                }
-            }
-        } else {
-            mavenLocal()
-        }
-    }
-}

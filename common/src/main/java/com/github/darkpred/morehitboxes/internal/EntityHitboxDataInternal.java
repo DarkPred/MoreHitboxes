@@ -8,6 +8,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -25,26 +26,31 @@ public class EntityHitboxDataInternal<T extends Mob & MultiPartEntity<T>> implem
     private AABB attackBounds = new AABB(0, 0, 0, 0, 0, 0);
     private AABB cullingBounds = new AABB(0, 0, 0, 0, 0, 0);
     private float headRadius;
+    private float length;
     private float frustumWidthRadius;
     private float frustumHeight;
 
-    public EntityHitboxDataInternal(T entity, boolean fixPosOnRefresh, boolean usesAttackBounds) {
+    public EntityHitboxDataInternal(@NotNull T entity, boolean fixPosOnRefresh, boolean usesAttackBounds) {
         this.entity = entity;
         this.attackBoxData = new AttackBoxDataInternal<>(entity);
         this.anchorData = new AnchorDataInternal<>(entity);
         this.fixPosOnRefresh = fixPosOnRefresh;
         this.usesAttackBounds = usesAttackBounds;
         List<HitboxData> hitboxData = HitboxDataLoader.HITBOX_DATA.getHitboxes(EntityType.getKey(entity.getType()));
+        float halfWidth = entity.getType().getDimensions().width() / 2;
+        length = halfWidth * 2;
         if (hitboxData != null && !hitboxData.isEmpty()) {
-            spawnHitBoxes(hitboxData);
+            spawnHitBoxes(hitboxData, halfWidth);
         }
         makeAttackBounds();
         makeBoundingBoxForCulling();
     }
 
-    private void spawnHitBoxes(List<HitboxData> hitboxesData) {
+    private void spawnHitBoxes(@NotNull List<HitboxData> hitboxesData, float halfWidth) {
         float maxFrustumWidthRadius = 0;
         float maxFrustumHeight = 0;
+        double front = halfWidth;
+        double back = -halfWidth;
         for (HitboxData hitboxData : hitboxesData) {
             if (hitboxData.isAttackBox()) {
                 attackBoxData.addAttackBox(hitboxData.ref(), hitboxData);
@@ -67,19 +73,22 @@ public class EntityHitboxDataInternal<T extends Mob & MultiPartEntity<T>> implem
                 if (h > maxFrustumHeight) {
                     maxFrustumHeight = h;
                 }
+                front = Math.max(front, hitboxData.pos().z + hitboxData.width() / 2);
+                back = Math.min(back, hitboxData.pos().z - hitboxData.width() / 2);
             }
         }
         frustumWidthRadius = maxFrustumWidthRadius;
         frustumHeight = maxFrustumHeight;
+        length = (float) (front - back);
     }
 
     @Override
-    public AttackBoxData getAttackBoxData() {
+    public @NotNull AttackBoxData getAttackBoxData() {
         return attackBoxData;
     }
 
     @Override
-    public AnchorData getAnchorData() {
+    public @NotNull AnchorData getAnchorData() {
         return anchorData;
     }
 
@@ -91,7 +100,7 @@ public class EntityHitboxDataInternal<T extends Mob & MultiPartEntity<T>> implem
     }
 
     @Override
-    public AABB getCullingBounds() {
+    public @NotNull AABB getCullingBounds() {
         return cullingBounds;
     }
 
@@ -104,7 +113,7 @@ public class EntityHitboxDataInternal<T extends Mob & MultiPartEntity<T>> implem
     }
 
     @Override
-    public AABB getAttackBounds() {
+    public @NotNull AABB getAttackBounds() {
         return attackBounds;
     }
 
@@ -114,12 +123,17 @@ public class EntityHitboxDataInternal<T extends Mob & MultiPartEntity<T>> implem
     }
 
     @Override
+    public float getLength() {
+        return length;
+    }
+
+    @Override
     public boolean hasCustomParts() {
         return !parts.isEmpty();
     }
 
     @Override
-    public List<MultiPart<T>> getCustomParts() {
+    public @NotNull List<MultiPart<T>> getCustomParts() {
         return parts;
     }
 

@@ -1,5 +1,5 @@
 modLoader = "javafml"
-loaderVersion = "[${neoforge_loader_version_range},)"
+loaderVersion = "[${neoforge_loader_min},)"
 license = "${mod_license}"
 issueTrackerURL="https://github.com/DarkPred/MoreHitboxes/issues"
 
@@ -16,7 +16,7 @@ issueTrackerURL="https://github.com/DarkPred/MoreHitboxes/issues"
 [[dependencies.${mod_id}]]
     modId = "neoforge"
     type = "required"
-    versionRange = "[${neoforge_version_range},)"
+    versionRange = "[${neoforge_min},)"
     ordering = "NONE"
     side = "BOTH"
 
@@ -30,7 +30,9 @@ issueTrackerURL="https://github.com/DarkPred/MoreHitboxes/issues"
 [[dependencies.${mod_id}]]
     modId = "geckolib"
     type = "optional"
-    versionRange = "[4.5.1,)"
+    versionRange = "[${geckolib_min},)"
     ordering = "AFTER"
     side = "BOTH"
 
+[[mixins]]
+    config = "${mod_id}.mixins.json"

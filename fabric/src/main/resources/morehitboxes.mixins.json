@@ -4,8 +4,8 @@
   "package": "com.github.darkpred.morehitboxes.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "ChunkMapMixin", "EntityHitResultMixin", "EntityMixin", "FabricLevelMixin", "LevelMixin","MobMixin", "PlayerMixin", "ProjectileUtilMixin", "ServerEntityCallbacksMixin",
-    "ServerGamePacketListenerImplMixin", "ServerLevelMixin", "ServerPlayerMixin", "TransientEntitySectionManagerMixin"
+    "AbstractArrowMixin", "ChunkMapMixin", "EntityHitResultMixin", "EntityMixin", "FabricLevelMixin", "LevelMixin","LlamaSpitMixin", "MobMixin", "PlayerMixin", "ProjectileUtilMixin",
+    "ServerEntityCallbacksMixin", "ServerGamePacketListenerImplMixin", "ServerLevelMixin", "ServerPlayerMixin", "ThrownTridentMixin", "TransientEntitySectionManagerMixin"
   ],
   "client": [
     "ClientEntityCallbacksMixin", "ClientEntityMixin", "ClientLevelMixin", "ClientMobMixin", "EntityRenderDispatcherMixin", "GeckoLibMobMixin", "GeoEntityRendererMixin",
