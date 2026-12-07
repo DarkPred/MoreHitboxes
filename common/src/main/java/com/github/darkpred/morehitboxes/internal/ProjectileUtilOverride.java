@@ -2,13 +2,16 @@ package com.github.darkpred.morehitboxes.internal;
 
 import com.github.darkpred.morehitboxes.api.MultiPart;
 import net.minecraft.world.phys.EntityHitResult;
+import org.jetbrains.annotations.Contract;
+import org.jetbrains.annotations.Nullable;
 
 public class ProjectileUtilOverride {
 
     /**
      * Uses {@link MultiPartEntityHitResult} to add the correct part to the EntityHitResult
      */
-    public static EntityHitResult modifyPartEntity(EntityHitResult original) {
+    @Contract("null -> null")
+    public static EntityHitResult modifyPartEntity(@Nullable EntityHitResult original) {
         if (original == null) {
             return null;
         }
