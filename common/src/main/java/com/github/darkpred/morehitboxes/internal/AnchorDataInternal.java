@@ -9,6 +9,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Map;
 import java.util.Optional;
@@ -22,22 +23,22 @@ public class AnchorDataInternal<T extends Mob & MultiPartEntity<T>> implements A
     private final Map<HitboxData, Vec3> anchorPositionBackup = new Object2ObjectOpenHashMap<>();
     private final T entity;
 
-    public AnchorDataInternal(T entity) {
+    public AnchorDataInternal(@NotNull T entity) {
         this.entity = entity;
     }
 
     @Override
-    public Optional<Vec3> getAnchorPos(String ref) {
+    public Optional<Vec3> getAnchorPos(@NotNull String ref) {
         return Optional.ofNullable(anchorPositions.get(anchors.get(ref)));
     }
 
     @Override
-    public boolean isAnchor(String ref) {
+    public boolean isAnchor(@NotNull String ref) {
         return anchors.containsKey(ref);
     }
 
     @Override
-    public void addAnchor(String ref, HitboxData hitboxData) {
+    public void addAnchor(@NotNull String ref, @NotNull HitboxData hitboxData) {
         anchors.put(ref, hitboxData);
     }
 
@@ -56,7 +57,7 @@ public class AnchorDataInternal<T extends Mob & MultiPartEntity<T>> implements A
     }
 
     @Override
-    public void updatePosition(String ref, Vec3 localPos) {
+    public void updatePosition(@NotNull String ref, @NotNull Vec3 localPos) {
         //Since we are getting the position from geckolib its 1 tick behind which can be really noticeable when using it to position a rider
         //That's why we try to guess the next position based on the difference to the previous position
         HitboxData hitbox = anchors.get(ref);

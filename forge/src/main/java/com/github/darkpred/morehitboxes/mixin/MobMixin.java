@@ -22,7 +22,7 @@ public abstract class MobMixin extends LivingEntity {
     }
 
     @Inject(method = "aiStep", at = @At("RETURN"))
-    public void tickCustomParts(CallbackInfo ci) {
+    private void tickCustomParts(CallbackInfo ci) {
         if (this instanceof MultiPartEntity<?> multiPartEntity) {
             for (MultiPart<?> part : multiPartEntity.getEntityHitboxData().getCustomParts()) {
                 part.updatePosition();

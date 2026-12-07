@@ -1,6 +1,7 @@
 package com.github.darkpred.morehitboxes.api;
 
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * This record stores the position and scale that is calculated by the currently running GeckoLib animation.
@@ -14,5 +15,5 @@ import net.minecraft.world.phys.Vec3;
  * @param scaleW   the x scale of the bone
  * @param scaleH   the y scale of the bone
  */
-public record AnimationOverride(Vec3 localPos, float scaleW, float scaleH) {
+public record AnimationOverride(@NotNull Vec3 localPos, float scaleW, float scaleH) {
 }

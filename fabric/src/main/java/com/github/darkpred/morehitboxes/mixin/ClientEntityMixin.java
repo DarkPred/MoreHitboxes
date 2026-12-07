@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class ClientEntityMixin {
 
     @Inject(method = "onClientRemoval", at = @At("RETURN"))
-    public void removePartsOnClientRemoval(CallbackInfo ci) {
+    private void removePartsOnClientRemoval(CallbackInfo ci) {
         if (this instanceof MultiPartEntity<?> multiPartEntity) {
             for (MultiPart<?> part : multiPartEntity.getEntityHitboxData().getCustomParts()) {
                 part.getEntity().remove(Entity.RemovalReason.DISCARDED);

@@ -8,6 +8,8 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
 /**
  * The base interface for mobs that want custom hitbox support. This interface exposes some methods that may be
  * overridden for more control
@@ -27,10 +29,25 @@ import org.jetbrains.annotations.NotNull;
  * @see MultiPart
  * @see AnimationOverride
  */
+@ParametersAreNonnullByDefault
 public interface MultiPartEntity<T extends Mob & MultiPartEntity<T>> {
+    @NotNull
     EntityHitboxData<T> getEntityHitboxData();
 
-    boolean partHurt(MultiPart<T> multiPart, @NotNull DamageSource source, float amount);
+    /**
+     * If the multiPart was attacked it will redirect to this method.
+     * <p>
+     * At the moment, because of how the multiparts are implemented, this library can only replace some hurt calls. Attacks coming from other mods or missed vanilla code
+     * will directly call {@link net.minecraft.world.entity.LivingEntity#hurt(DamageSource, float) LivingEntity#hurt}
+     * <p>
+     * Vanilla calls that have been replaced:<br>
+     * Player#attack, AbstractArrow#onHitEntity, ThrownTrident#onHitEntity, LlamaSpit#onHitEntity<br>
+     * Not replaced:<br>
+     * ThrownEnderpearl#onHitEntity, ThrownEgg#onHitEntity, ShulkerBullet#onHitEntity, SmallFireball#onHitEntity, Snowball#onHitEntity
+     *
+     * @param multiPart the multipart entity that was attacked
+     */
+    boolean partHurt(MultiPart<T> multiPart, DamageSource source, float amount);
 
     /**
      * The result of this method is used by the library to calculate {@link EntityHitboxData#getAttackBounds()}
@@ -38,6 +55,7 @@ public interface MultiPartEntity<T extends Mob & MultiPartEntity<T>> {
      * @param scaledHeadRadius {@link EntityHitboxData#getHeadRadius()} multiplied by {@link Mob#getScale()}
      * @apiNote the resulting box can be seen in a blue outline with the F3+B debug view
      */
+    @NotNull
     default AABB makeAttackBoundingBox(float scaledHeadRadius) {
         Mob mob = (Mob) this;
         if (scaledHeadRadius == 0) {
@@ -50,13 +68,14 @@ public interface MultiPartEntity<T extends Mob & MultiPartEntity<T>> {
     }
 
     /**
-     * It might make sense to override this method if the custom parts do not cover all of the mob's model
+     * It might make sense to override this method if the custom parts do not cover the mob's entire model
      *
      * @param frustumWidthRadius the horizontal distance from the farthest part to the center of the mob
      * @param frustumHeight      the vertical distance from the farthest part to the bottom of the mob
      * @apiNote the resulting box can be seen in a pink outline with the F3+B debug view
      * @implSpec the default implementation returns a bounding box extending to the farthest hitbox parts
      */
+    @NotNull
     default AABB makeBoundingBoxForCulling(float frustumWidthRadius, float frustumHeight) {
         Mob mob = (Mob) this;
         float x = frustumWidthRadius * mob.getScale();
@@ -65,6 +84,7 @@ public interface MultiPartEntity<T extends Mob & MultiPartEntity<T>> {
         return new AABB(pos.x - x, pos.y, pos.z - x, pos.x + x, pos.y + y, pos.z + x);
     }
 
+    @NotNull
     private AABB inflateAABB(AABB base, double x, double y, double z) {
         return new AABB(base.minX - x, base.minY - Math.min(1, y), base.minZ - z, base.maxX + x, base.maxY + y, base.maxZ + z);
     }

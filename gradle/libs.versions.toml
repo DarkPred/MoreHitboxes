@@ -1,0 +1,59 @@
+[versions]
+# Gradle plugins
+vanillagradle = "0.2.1-SNAPSHOT"
+loom = "1.7-SNAPSHOT"
+forgegradle = "[6.0,6.2)"
+librarian = "1.+"
+mixingradle = "0.7.+"
+minotaur = "2.+"
+curseforgegradle = "1.1.25"
+idea-ext = "1.1.7"
+
+# Platform
+fabric-loader = "0.15.0"
+fabric-api = "0.92.3+1.20.1"
+forge = "1.20.1-47.4.0"
+parchment = "2023.09.03"
+
+# Libraries
+mixin = "0.8.5"
+mixinextras = "0.4.1"
+auto-service = "1.1.1"
+jsr305 = "3.0.2"
+
+# Optional integrations
+geckolib = "4.7"
+
+# Minimum versions players need at runtime. Every "*-min" entry is exposed to
+# fabric.mod.json and mods.toml as a snake_case placeholder, e.g. geckolib-min -> ${geckolib_min}
+fabric-loader-min = "0.15"
+forge-min = "47"
+forge-loader-min = "47"
+geckolib-min = "4.2.1"
+
+[libraries]
+# Platform
+fabric-loader = { module = "net.fabricmc:fabric-loader", version.ref = "fabric-loader" }
+fabric-api = { module = "net.fabricmc.fabric-api:fabric-api", version.ref = "fabric-api" }
+forge = { module = "net.minecraftforge:forge", version.ref = "forge" }
+
+# Libraries
+mixin = { module = "org.spongepowered:mixin", version.ref = "mixin" }
+mixinextras-common = { module = "io.github.llamalad7:mixinextras-common", version.ref = "mixinextras" }
+mixinextras-forge = { module = "io.github.llamalad7:mixinextras-forge", version.ref = "mixinextras" }
+auto-service = { module = "com.google.auto.service:auto-service", version.ref = "auto-service" }
+jsr305 = { module = "com.google.code.findbugs:jsr305", version.ref = "jsr305" }
+
+# Optional integrations
+geckolib-fabric = { module = "software.bernie.geckolib:geckolib-fabric-1.20.1", version.ref = "geckolib" }
+geckolib-forge = { module = "software.bernie.geckolib:geckolib-forge-1.20.1", version.ref = "geckolib" }
+
+[plugins]
+vanillagradle = { id = "org.spongepowered.gradle.vanilla", version.ref = "vanillagradle" }
+loom = { id = "fabric-loom", version.ref = "loom" }
+forgegradle = { id = "net.minecraftforge.gradle", version.ref = "forgegradle" }
+librarian = { id = "org.parchmentmc.librarian.forgegradle", version.ref = "librarian" }
+mixingradle = { id = "org.spongepowered.mixin", version.ref = "mixingradle" }
+minotaur = { id = "com.modrinth.minotaur", version.ref = "minotaur" }
+curseforgegradle = { id = "net.darkhax.curseforgegradle", version.ref = "curseforgegradle" }
+idea-ext = { id = "org.jetbrains.gradle.plugin.idea-ext", version.ref = "idea-ext" }
