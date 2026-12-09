@@ -10,7 +10,6 @@ import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.common.extensions.ILevelExtension;
 import net.neoforged.neoforge.entity.PartEntity;
-import org.spongepowered.asm.mixin.Debug;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -22,7 +21,6 @@ import java.util.function.Predicate;
 /**
  * Match the logic we add in fabric. MultiParts can only be added if the test is also true for the parent.
  */
-@Debug(export = true)
 @Mixin(Level.class)
 public abstract class NeoForgeLevelMixin implements ILevelExtension {
 
@@ -41,7 +39,7 @@ public abstract class NeoForgeLevelMixin implements ILevelExtension {
     }
 
     @Inject(method = "getEntities(Lnet/minecraft/world/level/entity/EntityTypeTest;Lnet/minecraft/world/phys/AABB;Ljava/util/function/Predicate;)Ljava/util/List;", at = @At(value = "RETURN"))
-    public <T extends Entity> void addMultiPartsToEntityQuery(EntityTypeTest<Entity, T> entityTypeTest, AABB area, Predicate<? super T> predicate, CallbackInfoReturnable<List<T>> cir, @Local List<Entity> list) {
+    private <T extends Entity> void addMultiPartsToEntityQuery(EntityTypeTest<Entity, T> entityTypeTest, AABB area, Predicate<? super T> predicate, CallbackInfoReturnable<List<T>> cir, @Local List<Entity> list) {
         for (PartEntity<?> partEntity : getPartEntities()) {
             if (partEntity instanceof MultiPart<?>) {
                 T parent = entityTypeTest.tryCast(partEntity.getParent());
