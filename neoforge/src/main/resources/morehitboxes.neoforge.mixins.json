@@ -1,0 +1,11 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.github.darkpred.morehitboxes.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["NeoForgeLevelMixin", "NeoForgeMobMixin"],
+  "client": ["AbstractClientPlayerMixin"],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

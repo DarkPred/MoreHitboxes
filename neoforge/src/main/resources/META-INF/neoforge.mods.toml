@@ -36,3 +36,6 @@ issueTrackerURL="https://github.com/DarkPred/MoreHitboxes/issues"
 
 [[mixins]]
     config = "${mod_id}.mixins.json"
+
+[[mixins]]
+    config = "${mod_id}.neoforge.mixins.json"

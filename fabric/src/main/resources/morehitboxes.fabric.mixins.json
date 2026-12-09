@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.github.darkpred.morehitboxes.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "ChunkMapMixin", "FabricLevelMixin", "ServerEntityCallbacksMixin", "ServerGamePacketListenerImplMixin", "ServerLevelMixin", "ServerPlayerMixin"
+  ],
+  "client": ["ClientEntityCallbacksMixin", "ClientLevelMixin"],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

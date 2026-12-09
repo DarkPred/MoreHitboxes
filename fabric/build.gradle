@@ -56,6 +56,12 @@ loom {
     }
 }
 
+processResources {
+    filesMatching("${mod_id}.mixins.json") {
+        filter { String line -> line.replace('"package"', "\"refmap\": \"${mod_id}.refmap.json\",${System.lineSeparator()}  \"package\"") }
+    }
+}
+
 modrinth {
     token = "${project.findProperty("MODRINTH_TOKEN") ?: "no value"}"
     projectId = "BOVAW87Z"

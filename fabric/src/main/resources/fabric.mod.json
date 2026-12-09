@@ -22,7 +22,8 @@
     ]
   },
   "mixins": [
-    "morehitboxes.mixins.json"
+    "morehitboxes.mixins.json",
+    "morehitboxes.fabric.mixins.json"
   ],
   "depends": {
     "fabricloader": ">=${fabric_loader_min}",
