@@ -9,9 +9,9 @@ moddev = "2.0.149"
 
 # Platform
 fabric-loader = "0.16.3"
-fabric-api = "0.100.8+1.20.6"
-neoforge = "20.6.138"
-parchment = "2024.06.16"
+fabric-api = "0.102.0+1.21"
+neoforge = "21.0.167"
+parchment = "2024.11.10"
 
 # Libraries
 mixin = "0.8.5"
@@ -20,14 +20,14 @@ auto-service = "1.1.1"
 jsr305 = "3.0.2"
 
 # Optional integrations
-geckolib = "4.5.4"
+geckolib = "4.5.8"
 
 # Minimum versions players need at runtime. Every "*-min" entry is exposed to
 # fabric.mod.json and mods.toml as a snake_case placeholder, e.g. geckolib-min -> ${geckolib_min}
 fabric-loader-min = "0.16.3"
-neoforge-min = "20.6"
+neoforge-min = "21"
 neoforge-loader-min = "1"
-geckolib-min = "4.5.1"
+geckolib-min = "4.5.5"
 
 [libraries]
 # Platform
@@ -41,9 +41,9 @@ auto-service = { module = "com.google.auto.service:auto-service", version.ref = 
 jsr305 = { module = "com.google.code.findbugs:jsr305", version.ref = "jsr305" }
 
 # Optional integrations
-geckolib-common = { module = "software.bernie.geckolib:geckolib-common-1.20.6", version.ref = "geckolib" }
-geckolib-fabric = { module = "software.bernie.geckolib:geckolib-fabric-1.20.6", version.ref = "geckolib" }
-geckolib-neoforge = { module = "software.bernie.geckolib:geckolib-neoforge-1.20.6", version.ref = "geckolib" }
+geckolib-common = { module = "software.bernie.geckolib:geckolib-common-1.21", version.ref = "geckolib" }
+geckolib-fabric = { module = "software.bernie.geckolib:geckolib-fabric-1.21", version.ref = "geckolib" }
+geckolib-neoforge = { module = "software.bernie.geckolib:geckolib-neoforge-1.21", version.ref = "geckolib" }
 
 [plugins]
 vanillagradle = { id = "org.spongepowered.gradle.vanilla", version.ref = "vanillagradle" }
