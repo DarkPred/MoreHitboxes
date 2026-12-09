@@ -1,4 +1,4 @@
 plugins {
-    // Required for NeoGradle
+    // Required for ModDevGradle
     alias libs.plugins.idea.ext
 }

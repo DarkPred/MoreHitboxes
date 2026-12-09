@@ -18,9 +18,6 @@ neoForge {
     runs {
         configureEach {
             systemProperty 'neoforge.enabledGameTestNamespaces', mod_id
-            systemProperty 'forge.logging.markers', 'REGISTRIES'
-            systemProperty 'mixin.env.remapRefMap', 'true'
-            systemProperty 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"
             logLevel = org.slf4j.event.Level.DEBUG
             ideName = "NeoForge ${it.name.capitalize()} (${project.path})" // Unify the run config names with fabric
         }
