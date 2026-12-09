@@ -6,16 +6,21 @@ minotaur = "2.+"
 curseforgegradle = "1.1.25"
 idea-ext = "1.1.7"
 moddev = "2.0.149"
+forgegradle = "[6.0.24,6.2)"
+mixingradle = "0.7-SNAPSHOT"
 
 # Platform
 fabric-loader = "0.16.3"
 fabric-api = "0.102.0+1.21"
 neoforge = "21.0.167"
+forge = "51.0.33"
 parchment = "2024.11.10"
 
 # Libraries
 mixin = "0.8.5"
 mixinextras = "0.4.1"
+mixin-processor = "0.8.5"
+jopt-simple = "5.0.4"
 auto-service = "1.1.1"
 jsr305 = "3.0.2"
 
@@ -27,6 +32,8 @@ geckolib = "4.5.8"
 fabric-loader-min = "0.16.3"
 neoforge-min = "21"
 neoforge-loader-min = "1"
+forge-min = "51"
+forge-loader-min = "51"
 geckolib-min = "4.5.5"
 
 [libraries]
@@ -37,6 +44,9 @@ fabric-api = { module = "net.fabricmc.fabric-api:fabric-api", version.ref = "fab
 # Libraries
 mixin = { module = "org.spongepowered:mixin", version.ref = "mixin" }
 mixinextras-common = { module = "io.github.llamalad7:mixinextras-common", version.ref = "mixinextras" }
+mixinextras-forge = { module = "io.github.llamalad7:mixinextras-forge", version.ref = "mixinextras" }
+mixin-processor = { module = "org.spongepowered:mixin", version.ref = "mixin-processor" }
+jopt-simple = { module = "net.sf.jopt-simple:jopt-simple", version.ref = "jopt-simple" }
 auto-service = { module = "com.google.auto.service:auto-service", version.ref = "auto-service" }
 jsr305 = { module = "com.google.code.findbugs:jsr305", version.ref = "jsr305" }
 
@@ -44,6 +54,7 @@ jsr305 = { module = "com.google.code.findbugs:jsr305", version.ref = "jsr305" }
 geckolib-common = { module = "software.bernie.geckolib:geckolib-common-1.21", version.ref = "geckolib" }
 geckolib-fabric = { module = "software.bernie.geckolib:geckolib-fabric-1.21", version.ref = "geckolib" }
 geckolib-neoforge = { module = "software.bernie.geckolib:geckolib-neoforge-1.21", version.ref = "geckolib" }
+geckolib-forge = { module = "software.bernie.geckolib:geckolib-forge-1.21", version.ref = "geckolib" }
 
 [plugins]
 vanillagradle = { id = "org.spongepowered.gradle.vanilla", version.ref = "vanillagradle" }
@@ -52,3 +63,5 @@ minotaur = { id = "com.modrinth.minotaur", version.ref = "minotaur" }
 curseforgegradle = { id = "net.darkhax.curseforgegradle", version.ref = "curseforgegradle" }
 idea-ext = { id = "org.jetbrains.gradle.plugin.idea-ext", version.ref = "idea-ext" }
 moddev = { id = "net.neoforged.moddev", version.ref = "moddev" }
+forgegradle = { id = "net.minecraftforge.gradle", version.ref = "forgegradle" }
+mixingradle = { id = "org.spongepowered.mixin", version.ref = "mixingradle" }
