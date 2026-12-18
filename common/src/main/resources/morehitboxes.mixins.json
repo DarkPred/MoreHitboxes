@@ -7,7 +7,7 @@
     "AbstractArrowMixin", "EntityHitResultMixin", "EntityMixin", "LevelMixin", "LlamaSpitMixin", "MobMixin", "PlayerMixin", "ProjectileUtilMixin", "ServerGamePacketListenerImplMixin", "ThrownTridentMixin",
     "TransientEntitySectionManagerMixin"
   ],
-  "client": ["ClientEntityMixin", "ClientMobMixin", "EntityRenderDispatcherMixin", "GeckoLibMobMixin", "GeoEntityRendererMixin", "MinecraftMixin"],
+  "client": ["ClientEntityMixin", "ClientMobMixin", "EntityRenderDispatcherMixin", "GeckoLibMobMixin", "MinecraftMixin"],
   "injectors": {
     "defaultRequire": 1
   }
