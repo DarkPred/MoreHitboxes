@@ -9,3 +9,4 @@
 - Improved javadoc
 - Arrows, tridents and llama spit now call MultiPart#hurt (which will call MultiPartEntity#partHurt). 
 Other projectiles might be added in the future
+- Some of the GeckoLib mixins were moved into GeoRenderEvent hooks

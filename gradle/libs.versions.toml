@@ -29,7 +29,7 @@ mclib = "20"
 fabric-loader-min = "0.15"
 forge-min = "44"
 forge-loader-min = "44"
-geckolib-min = "4.0.0"
+geckolib-min = "4.0.2"
 
 [libraries]
 # Platform
