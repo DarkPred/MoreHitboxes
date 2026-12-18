@@ -4,7 +4,7 @@
   "package": "com.github.darkpred.morehitboxes.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": ["NeoForgeLevelMixin", "NeoForgeMobMixin"],
-  "client": ["AbstractClientPlayerMixin"],
+  "client": [],
   "injectors": {
     "defaultRequire": 1
   }

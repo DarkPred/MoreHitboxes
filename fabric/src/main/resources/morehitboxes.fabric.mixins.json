@@ -4,7 +4,7 @@
   "package": "com.github.darkpred.morehitboxes.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "ChunkMapMixin", "FabricLevelMixin", "ServerEntityCallbacksMixin", "ServerGamePacketListenerImplMixin", "ServerLevelMixin", "ServerPlayerMixin"
+    "ChunkMapMixin", "FabricLevelMixin", "ServerEntityCallbacksMixin", "ServerLevelMixin", "ServerPlayerMixin"
   ],
   "client": ["ClientEntityCallbacksMixin", "ClientLevelMixin"],
   "injectors": {

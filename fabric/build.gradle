@@ -72,6 +72,7 @@ modrinth {
     gameVersions = game_versions.split(",").toList()
     debugMode = true
     dependencies {
+        required.project("fabric-api")
         optional.project("geckolib")
     }
     changelog = providers.fileContents(rootProject.layout.projectDirectory.file("CHANGELOG.md")).asText
@@ -83,10 +84,12 @@ tasks.register('publishCurseForge', TaskPublishCurseForge) {
     debugMode = true
     var mainFile = upload(1115989, tasks.remapJar)
     mainFile.addGameVersion(game_versions.split(","))
+    mainFile.addEnvironment("Client", "Server")
     mainFile.displayName = "$mod_version for Fabric $minecraft_version"
     mainFile.changelog = rootProject.file("CHANGELOG.md").text
     mainFile.changelogType = "markdown"
     mainFile.releaseType = "release"
+    mainFile.addRequirement("fabric-api")
     mainFile.addOptional("geckolib")
 }
 
