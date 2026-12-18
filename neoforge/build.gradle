@@ -74,6 +74,7 @@ tasks.register('publishCurseForge', TaskPublishCurseForge) {
     debugMode = true
     var mainFile = upload(1115989, tasks.jar)
     mainFile.addGameVersion(game_versions.split(","))
+    mainFile.addEnvironment("Client", "Server")
     mainFile.addModLoader("NeoForge")
     mainFile.displayName = "$mod_version for NeoForge $minecraft_version"
     mainFile.changelog = rootProject.file("CHANGELOG.md").text
