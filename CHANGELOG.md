@@ -4,6 +4,7 @@
 **Fixed**
 - A part of the GeckoLib mixins on Fabric that did not inject correctly
 - GeckoLib mixin injection will no longer fail silently
+- A crash when including this in a dev environment
 
 **Internal**
 - Improved javadoc

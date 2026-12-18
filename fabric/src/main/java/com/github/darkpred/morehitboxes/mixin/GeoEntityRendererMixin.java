@@ -50,7 +50,7 @@ public abstract class GeoEntityRendererMixin<T extends LivingEntity & IAnimatabl
         }
     }
 
-    @Inject(method = "render", remap = false, at = @At(value = "INVOKE", shift = At.Shift.AFTER, target = "Lsoftware/bernie/geckolib3/renderers/geo/GeoEntityRenderer;render"))
+    @Inject(method = "render", remap = false, at = @At(value = "INVOKE", shift = At.Shift.AFTER, target = "render"))
     private void updateTick(CallbackInfo ci) {
         if (animatable instanceof GeckoLibMultiPartMob multiPartMob) {
             multiPartMob.moreHitboxes$updateRenderTick();
