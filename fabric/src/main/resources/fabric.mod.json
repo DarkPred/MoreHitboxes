@@ -32,6 +32,9 @@
   },
   "suggests": {
     "geckolib": ">=${geckolib_min}"
+  },
+  "breaks": {
+    "geckolib": "<${geckolib_min}"
   }
 }
   

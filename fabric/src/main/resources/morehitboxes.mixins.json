@@ -8,7 +8,7 @@
     "ServerEntityCallbacksMixin", "ServerGamePacketListenerImplMixin", "ServerLevelMixin", "ServerPlayerMixin", "ThrownTridentMixin", "TransientEntitySectionManagerMixin"
   ],
   "client": [
-    "ClientEntityCallbacksMixin", "ClientEntityMixin", "ClientLevelMixin", "ClientMobMixin", "EntityRenderDispatcherMixin", "GeckoLibMobMixin", "GeoEntityRendererMixin",
+    "ClientEntityCallbacksMixin", "ClientEntityMixin", "ClientLevelMixin", "ClientMobMixin", "EntityRenderDispatcherMixin", "GeckoLibMobMixin",
     "MinecraftMixin"
   ],
   "injectors": {
